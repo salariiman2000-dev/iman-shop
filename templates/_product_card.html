@@ -1,0 +1,53 @@
+{% load persian %}
+<article class="product-card fade-up">
+  <div class="pc-image">
+    {% with image=product.primary_image %}
+      <a href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
+        {% if image %}
+          <img src="{% if image.thumbnail %}{{ image.thumbnail.url }}{% else %}{{ image.image.url }}{% endif %}"
+               alt="{{ image.alt|default:product.name }}" loading="lazy" width="300" height="300">
+        {% else %}
+          <img src="/static/img/placeholder.png" alt="{{ product.name }}" loading="lazy" width="300" height="300">
+        {% endif %}
+      </a>
+    {% endwith %}
+    <div class="pc-badges">
+      {% if product.kind == "simple" and product.discount_percent %}
+        <span class="badge badge-discount">{{ product.discount_percent|percent_fa }}</span>
+      {% endif %}
+      {% if not product.in_stock %}<span class="badge badge-out">ناموجود</span>{% endif %}
+    </div>
+    <button class="pc-wishlist js-wishlist {% if in_wishlist %}added{% endif %}"
+            data-guest="{% if not user.is_authenticated %}1{% else %}0{% endif %}"
+            data-url="{% url 'panel:wishlist-toggle' product.pk %}"
+            aria-label="افزودن به علاقه‌مندی‌ها" title="علاقه‌مندی">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="{% if in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20.5c-6-4.3-9-7.7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.3-3 6.7-9 11Z"/></svg>
+    </button>
+  </div>
+  <div class="pc-body">
+    <a class="pc-title" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    {% if product.rating_count %}
+      <div class="pc-rating">
+        <span class="stars">★</span>
+        {{ product.rating_avg|fa }} <span>({{ product.rating_count|fa }} نظر)</span>
+      </div>
+    {% endif %}
+    <div class="pc-price-row">
+      <div>
+        {% if product.kind == "simple" and product.discount_price %}
+          <div class="pc-old-price">{{ product.price|price }}</div>
+        {% endif %}
+        <div class="pc-price">{{ product.effective_price|price }} <small>تومان</small></div>
+      </div>
+      <button class="pc-add-btn js-add-to-cart"
+              data-product-id="{{ product.pk }}"
+              {% if not product.in_stock %}disabled{% endif %}
+              aria-label="افزودن به سبد خرید" title="افزودن به سبد">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      </button>
+    </div>
+  </div>
+  {% if not product.in_stock %}
+    <div class="pc-out-overlay"><span class="badge badge-out">ناموجود</span></div>
+  {% endif %}
+</article>

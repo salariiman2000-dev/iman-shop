@@ -1,0 +1,8 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام؛</p>
+  <p>عضویت شما در خبرنامه <strong>{{ site_name }}</strong> تأیید شد. از این پس، تخفیف‌ها و محصولات جدید را اول از همه دریافت می‌کنید.</p>
+  <div style="text-align:center;margin:20px 0;">
+    <a href="{{ site_url }}/shop/" style="background:#0d6b57;color:#fff;text-decoration:none;padding:11px 30px;border-radius:9px;font-weight:bold;">مشاهده فروشگاه</a>
+  </div>
+{% endblock %}

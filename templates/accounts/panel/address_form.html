@@ -1,0 +1,49 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}{{ title }}{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">{{ title }}</h2>
+<div class="card" style="padding:26px;max-width:640px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+        {{ form.title }}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.receiver_name.id_for_label }}">{{ form.receiver_name.label }}</label>
+        {{ form.receiver_name }}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+        {{ form.phone }}
+        {% for err in form.phone.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.postal_code.id_for_label }}">{{ form.postal_code.label }}</label>
+        {{ form.postal_code }}
+        {% for err in form.postal_code.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label" for="{{ form.province.id_for_label }}">{{ form.province.label }}</label>
+        {{ form.province }}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+        {{ form.city }}
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="{{ form.line.id_for_label }}">{{ form.line.label }}</label>
+      {{ form.line }}
+    </div>
+    <label class="checkbox-label" style="margin-bottom:16px">{{ form.is_default }} <span>{{ form.is_default.label }}</span></label>
+    <button class="btn btn-primary" type="submit">ذخیره آدرس</button>
+  </form>
+</div>
+{% endblock %}

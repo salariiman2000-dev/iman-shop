@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}ورود به حساب — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-card">
+    <h1 class="auth-title">ورود به حساب کاربری</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-field">
+        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% for err in form.email.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {% for err in form.password.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <label class="checkbox-label" style="margin-bottom:14px">
+        {{ form.remember }} <span>{{ form.remember.label }}</span>
+      </label>
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <button class="btn btn-primary btn-block btn-lg" type="submit">ورود</button>
+    </form>
+    <p class="auth-alt">حساب ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a> · <a href="{% url 'accounts:password-reset' %}">فراموشی رمز عبور</a></p>
+  </div>
+</div>
+{% endblock %}

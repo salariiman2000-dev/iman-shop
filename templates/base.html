@@ -1,0 +1,231 @@
+{% load static persian %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d6b57">
+  <title>{% block title %}{{ site.site_name }} — فروشگاه اینترنتی{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.default_meta_description }}{% endblock %}">
+  {% if site.gsc_verification_code %}<meta name="google-site-verification" content="{{ site.gsc_verification_code }}">
+  {% endif %}
+  {% block seo_extra %}{% endblock %}
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="preload" href="{% static 'fonts/Vazirmatn-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/Vazirmatn-Bold.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <button class="icon-btn menu-toggle" aria-label="بازکردن منو" data-toggle="mobile-menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+
+    <a href="/" class="logo" aria-label="{{ site.site_name }} — صفحه اصلی">
+      <span class="logo-mark">ایمان</span>
+      <span class="logo-slogan">فروشگاه اینترنتی</span>
+    </a>
+
+    <div class="header-search" role="search">
+      <form action="{% url 'search:search' %}" method="get" id="header-search-form">
+        <input type="search" name="q" id="header-search-input" value="{{ query|default:'' }}"
+               placeholder="جستجوی محصول، برند یا دسته‌بندی…"
+               autocomplete="off" aria-label="جستجو در فروشگاه">
+        <button type="submit" class="search-btn" aria-label="جستجو">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        </button>
+        <div class="live-search" id="live-search" hidden></div>
+      </form>
+    </div>
+
+    <nav class="header-actions" aria-label="حساب کاربری و سبد">
+      {% if user.is_authenticated %}
+        <a class="icon-btn with-label" href="{% url 'panel:panel' %}" title="حساب کاربری">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+          <span class="hide-mobile">حساب من</span>
+        </a>
+      {% else %}
+        <a class="icon-btn with-label" href="{% url 'accounts:login' %}" title="ورود / ثبت‌نام">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+          <span class="hide-mobile">ورود | ثبت‌نام</span>
+        </a>
+      {% endif %}
+      <a class="icon-btn cart-btn" href="{% url 'cart:view' %}" aria-label="سبد خرید">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-count{% if cart_count == 0 %} empty{% endif %}" id="cart-count">{{ cart_count|fa }}</span>
+      </a>
+    </nav>
+  </div>
+
+  <nav class="main-nav" aria-label="منوی اصلی">
+    <div class="container nav-inner">
+      <ul class="nav-list">
+        <li class="has-dropdown">
+          <button class="nav-link" data-toggle="cat-menu" aria-expanded="false" aria-haspopup="true">
+            دسته‌بندی کالاها
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="dropdown-panel" id="cat-menu" hidden>
+            <div class="dropdown-grid">
+              {% for cat in menu_categories %}
+                <div class="dropdown-col">
+                  <a class="dropdown-head" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                  {% if cat.children.all %}
+                    <ul>
+                      {% for child in cat.children.all %}
+                        {% if child.is_active %}
+                          <li><a href="{{ child.get_absolute_url }}">{{ child.name }}</a></li>
+                        {% endif %}
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <div class="dropdown-col"><span class="dropdown-head">به‌زودی…</span></div>
+              {% endfor %}
+            </div>
+          </div>
+        </li>
+        <li><a class="nav-link" href="{% url 'products:shop' %}">فروشگاه</a></li>
+        <li><a class="nav-link" href="{% url 'brands:list' %}">برندها</a></li>
+        <li><a class="nav-link" href="{% url 'blog:list' %}">وبلاگ</a></li>
+        <li><a class="nav-link" href="{% url 'support:help' %}">پشتیبانی</a></li>
+        <li><a class="nav-link" href="{% url 'pages:developer' %}">برنامه‌نویس سایت</a></li>
+        <li><a class="nav-link" href="{% url 'pages:about' %}">درباره ما</a></li>
+        <li><a class="nav-link" href="{% url 'pages:contact' %}">تماس با ما</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <ul class="mobile-menu-list">
+      <li><a href="{% url 'products:shop' %}">فروشگاه</a></li>
+      {% for cat in menu_categories %}
+        <li>
+          <a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+          {% if cat.children.all %}
+            <ul>
+              {% for child in cat.children.all %}{% if child.is_active %}
+                <li><a href="{{ child.get_absolute_url }}">{{ child.name }}</a></li>
+              {% endif %}{% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+      <li><a href="{% url 'brands:list' %}">برندها</a></li>
+      <li><a href="{% url 'blog:list' %}">وبلاگ</a></li>
+      <li><a href="{% url 'support:help' %}">پشتیبانی و تیکت</a></li>
+      <li><a href="{% url 'chat:page' %}">گفتگوی آنلاین</a></li>
+      <li><a href="{% url 'pages:developer' %}">برنامه‌نویس سایت</a></li>
+      <li><a href="{% url 'pages:about' %}">درباره ما</a></li>
+      <li><a href="{% url 'pages:contact' %}">تماس با ما</a></li>
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'panel:panel' %}">پنل کاربری</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</header>
+
+{% if messages %}
+  <div class="container flash-area">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" data-autoclose>
+        <span>{{ message }}</span>
+        <button class="alert-close" aria-label="بستن پیام" onclick="this.parentElement.remove()">×</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<main id="main" class="site-main">
+  {% block breadcrumbs %}{% endblock %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <div class="footer-logo">ایمان</div>
+        <p>{{ site.footer_text|default:'فروشگاه اینترنتی ایمان؛ خرید آنلاین با ضمانت اصالت کالا، ارسال سریع و پرداخت امن.' }}</p>
+        {% if site.address %}<p class="muted">{{ site.address }}</p>{% endif %}
+        {% if site.working_hours %}<p class="muted">{{ site.working_hours }}</p>{% endif %}
+      </div>
+      <div class="footer-col">
+        <h4>دسترسی سریع</h4>
+        <ul>
+          <li><a href="{% url 'products:shop' %}">فروشگاه</a></li>
+          <li><a href="{% url 'blog:list' %}">وبلاگ</a></li>
+          <li><a href="{% url 'support:help' %}">پشتیبانی</a></li>
+          <li><a href="{% url 'pages:about' %}">درباره ما</a></li>
+          <li><a href="{% url 'pages:contact' %}">تماس با ما</a></li>
+          {% load pages_tags %}
+          {% footer_links %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>خدمات مشتریان</h4>
+        <ul>
+          <li><a href="{% url 'tracking:track' %}">پیگیری سفارش</a></li>
+          <li><a href="{% url 'support:ticket-create' %}">ثبت درخواست</a></li>
+          <li><a href="{% url 'chat:page' %}">گفتگوی آنلاین</a></li>
+          <li><a href="/terms/">قوانین و مقررات</a></li>
+          <li><a href="/privacy/">حریم خصوصی</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-newsletter">
+        <h4>خبرنامه ایمان</h4>
+        <p>از تخفیف‌ها و محصولات جدید باخبر شوید:</p>
+        <form action="{% url 'marketing:subscribe' %}" method="post" class="newsletter-form">
+          {% csrf_token %}
+          <input type="email" name="email" placeholder="ایمیل شما" required aria-label="ایمیل برای خبرنامه">
+          <button type="submit" class="btn btn-accent">عضویت</button>
+        </form>
+        <div class="footer-social">
+          {% if site.telegram_url %}<a href="{{ site.telegram_url }}" rel="noopener" target="_blank">تلگرام</a>{% endif %}
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" rel="noopener" target="_blank">اینستاگرام</a>{% endif %}
+          <a href="{% url 'pages:developer' %}" class="dev-credit">ساخته‌شده با ❤ توسط ایمان سالاری</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© تمام حقوق برای فروشگاه ایمان محفوظ است.</span>
+      <span>پرداخت امن از طریق درگاه زیبال</span>
+    </div>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="ناوبری موبایل">
+  <a href="/" class="{% active_nav 'home' %}">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 11 9-8 9 8v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2v-9Z"/></svg>
+    <span>خانه</span>
+  </a>
+  <a href="{% url 'products:shop' %}">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16l-1.5 12.3a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 7Z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg>
+    <span>فروشگاه</span>
+  </a>
+  <a href="{% url 'search:search' %}">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+    <span>جستجو</span>
+  </a>
+  <a href="{% url 'cart:view' %}" class="bn-cart">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    <span>سبد</span>
+    <b class="cart-count{% if cart_count == 0 %} empty{% endif %}">{{ cart_count|fa }}</b>
+  </a>
+  <a href="{% if user.is_authenticated %}{% url 'panel:panel' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+    <span>حساب من</span>
+  </a>
+</nav>
+
+<button class="back-to-top" id="back-to-top" aria-label="بازگشت به بالای صفحه" hidden>↑</button>
+
+<script src="{% static 'js/main.js' %}" defer></script>
+<script src="{% static 'js/live-search.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

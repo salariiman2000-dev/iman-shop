@@ -1,0 +1,50 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}تصاویر {{ product.name }}{% endblock %}
+{% block page_title %}تصاویر محصول: {{ product.name }}{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-edit' product.pk %}">← بازگشت به ویرایش محصول</a>
+</div>
+
+<div class="adm-card" style="padding:20px;margin-bottom:18px;max-width:560px">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-field">
+      <label class="form-label" for="images">افزودن تصاویر (حتی چند فایل)</label>
+      <input class="adm-input" type="file" id="images" name="images" accept="image/*" multiple required>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="alt">متن جایگزین (alt)</label>
+      <input class="adm-input" id="alt" name="alt" placeholder="{{ product.name }}" maxlength="180">
+    </div>
+    <button class="btn btn-primary" type="submit">بارگذاری</button>
+  </form>
+</div>
+
+<div class="adm-card" style="padding:6px 0">
+  <table class="data-table">
+    <thead><tr><th>تصویر</th><th>Alt</th><th>ترتیب</th><th>اصلی</th><th>هش تصویری</th><th>عملیات</th></tr></thead>
+    <tbody>
+      {% for image in product.images.all %}
+        <tr>
+          <td><img src="{% if image.thumbnail %}{{ image.thumbnail.url }}{% else %}{{ image.image.url }}{% endif %}" alt="" style="width:56px;height:56px;object-fit:contain;border:1px solid var(--border);border-radius:8px"></td>
+          <td>{{ image.alt|default:"—" }}</td>
+          <td>{{ image.order|fa }}</td>
+          <td>{% if image.is_primary %}<span class="badge badge-new">اصلی</span>{% else %}—{% endif %}</td>
+          <td style="direction:ltr;font-size:11px" class="muted">{{ image.phash|default:"—" }}</td>
+          <td class="adm-actions-cell">
+            {% if not image.is_primary %}
+              <form method="post" action="{% url 'dashboard:product-image-primary' product.pk image.pk %}">{% csrf_token %}
+                <button class="btn btn-ghost btn-sm" type="submit">تصویر اصلی کن</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'dashboard:product-image-delete' product.pk image.pk %}" onsubmit="return confirm('حذف شود؟')">{% csrf_token %}
+              <button class="btn btn-danger btn-sm" type="submit">حذف</button></form>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="center muted" style="padding:24px">تصویری بارگذاری نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

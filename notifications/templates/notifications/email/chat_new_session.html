@@ -1,0 +1,8 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام {{ user.get_full_name|default:user.email }} عزیز؛</p>
+  <p>گفتگوی آنلاین جدیدی از سوی مشتری <strong>{{ session.user.get_full_name|default:session.user.email }}</strong> آغاز شد.</p>
+  <div style="text-align:center;margin:18px 0;">
+    <a href="{{ site_url }}/manage/chat/" style="background:#0d6b57;color:#fff;text-decoration:none;padding:10px 26px;border-radius:9px;font-weight:bold;">ورود به کنسول چت</a>
+  </div>
+{% endblock %}

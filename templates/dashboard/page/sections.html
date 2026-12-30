@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}بخش‌های {{ page.title }}{% endblock %}
+{% block page_title %}صفحه‌ساز: {{ page.title }}{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-ghost btn-sm" href="/manage/pages/">← همه صفحات</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:entity-edit' key="pages" pk=page.pk %}">ویرایش تنظیمات صفحه</a>
+  <a class="btn btn-ghost btn-sm" href="{{ page.get_absolute_url }}" target="_blank">مشاهده صفحه ↗</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard:page-section-add' page.pk %}">+ بخش جدید</a>
+  <span class="adm-count">وضعیت: {{ page.get_status_display }}{% if page.published_at %} · انتشار: {{ page.published_at|jdatetime }}{% endif %}</span>
+</div>
+
+<div class="adm-table-wrap">
+  <table class="data-table">
+    <thead><tr><th>ترتیب</th><th>نوع بخش</th><th>عنوان</th><th>فعال</th><th>عملیات</th></tr></thead>
+    <tbody>
+      {% for section in sections %}
+        <tr>
+          <td>{{ section.order|fa }}</td>
+          <td>{{ section.get_section_type_display }}</td>
+          <td>{{ section.title|default:"—" }}</td>
+          <td>{% if section.is_active %}✓{% else %}✗{% endif %}</td>
+          <td class="adm-actions-cell">
+            <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:page-section-edit' page.pk section.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'dashboard:page-section-delete' page.pk section.pk %}" onsubmit="return confirm('حذف بخش؟')">
+              {% csrf_token %}
+              <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="center muted" style="padding:28px">بخشی تعریف نشده؛ اولین بخش را اضافه کنید (مثلاً Hero یا نمایش محصولات).</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

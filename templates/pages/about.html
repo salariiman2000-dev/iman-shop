@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}درباره ما — {{ site.site_name }}{% endblock %}
+{% block meta_description %}درباره فروشگاه اینترنتی ایمان؛ مأموریت، ارزش‌ها و تیم ما{% endblock %}
+{% block content %}
+<div class="container" style="max-width:860px">
+  {% include "_breadcrumbs.html" %}
+  <section class="hero" style="margin-bottom:30px">
+    <h1>ایمان؛ خرید آنلاین با خیال راحت</h1>
+    <p>فروشگاه اینترنتی ایمان با هدف ارائه کالای اصل، قیمت منصفانه و تجربه خریدی سریع و امن راه‌اندازی شده است.</p>
+  </section>
+
+  <div class="card" style="padding:30px;margin-bottom:22px">
+    <h2 class="section-title" style="margin-bottom:14px">مأموریت ما</h2>
+    <div class="rich-content">
+      <p>باور داریم خرید اینترنتی باید ساده، شفاف و قابل اعتماد باشد. به همین دلیل هر محصول پیش از ارسال بررسی می‌شود، قیمت‌ها بدون واسطه تعیین می‌شوند و پشتیبانی ما همیشه پاسخگوی شماست — بدون پیامک تبلیغاتی، فقط اطلاع‌رسانی دقیق از طریق ایمیل.</p>
+    </div>
+  </div>
+
+  <div class="features-strip">
+    <div class="feature-card"><div class="feature-icon">🏆</div><div><strong>کیفیت تضمینی</strong><div class="muted" style="font-size:12.5px">اصالت کالا، بدون استثنا</div></div></div>
+    <div class="feature-card"><div class="feature-icon">💰</div><div><strong>قیمت منصفانه</strong><div class="muted" style="font-size:12.5px">بدون واسطه و حاشیه اضافه</div></div></div>
+    <div class="feature-card"><div class="feature-icon">⚡</div><div><strong>ارسال سریع</strong><div class="muted" style="font-size:12.5px">بسته‌بندی ایمن و ارسال به‌موقع</div></div></div>
+    <div class="feature-card"><div class="feature-icon">🤝</div><div><strong>پشتیبانی واقعی</strong><div class="muted" style="font-size:12.5px">تیم پاسخگو در تمام مسیر خرید</div></div></div>
+  </div>
+</div>
+{% endblock %}

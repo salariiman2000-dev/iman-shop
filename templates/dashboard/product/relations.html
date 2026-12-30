@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% block title %}روابط {{ product.name }}{% endblock %}
+{% block page_title %}روابط محصول: {{ product.name }}{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-edit' product.pk %}">← بازگشت</a>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <div class="adm-card adm-form" style="max-width:720px">
+    {% with kinds="related,complementary,similar" %}{% endwith %}
+    <div class="form-field">
+      <label class="form-label" for="rel_related">محصولات مرتبط</label>
+      <select class="adm-input adm-select-multi" id="rel_related" name="rel_related" multiple size="8">
+        {% for item in all_products %}{% if item.pk != product.pk %}
+          <option value="{{ item.pk }}" {% if item in related %}selected{% endif %}>{{ item.name }}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="rel_complementary">کالاهای مکمل</label>
+      <select class="adm-input adm-select-multi" id="rel_complementary" name="rel_complementary" multiple size="8">
+        {% for item in all_products %}{% if item.pk != product.pk %}
+          <option value="{{ item.pk }}" {% if item in complementary %}selected{% endif %}>{{ item.name }}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="rel_similar">محصولات مشابه</label>
+      <select class="adm-input adm-select-multi" id="rel_similar" name="rel_similar" multiple size="8">
+        {% for item in all_products %}{% if item.pk != product.pk %}
+          <option value="{{ item.pk }}" {% if item in similar %}selected{% endif %}>{{ item.name }}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="adm-form-actions">
+      <button class="btn btn-primary" type="submit">ذخیره روابط</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

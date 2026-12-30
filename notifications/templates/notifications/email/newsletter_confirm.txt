@@ -1,0 +1,6 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+برای تأیید عضویت در خبرنامه {{ site_name }} روی لینک زیر کلیک کنید:
+
+{{ site_url }}/newsletter/confirm/{{ subscriber.token }}/
+{% endblock %}

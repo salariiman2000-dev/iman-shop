@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}گفتگوی آنلاین — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:21px;margin:0 0 18px">گفتگوی آنلاین با پشتیبانی</h1>
+  <div style="max-width:760px">
+    <div class="chat-box">
+      <div class="chat-header">
+        <span class="chat-presence {% if operators_online %}{% else %}off{% endif %}"></span>
+        <strong id="chat-status">{% if operators_online %}اپراتور آنلاین است{% else %}در انتظار اتصال اپراتور{% endif %}</strong>
+        <span class="muted" style="margin-inline-start:auto;font-size:12px" id="chat-operator-name"></span>
+      </div>
+      <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+      <div class="chat-typing" id="chat-typing" hidden>اپراتور در حال نوشتن…</div>
+      <form class="chat-input-row" id="chat-form">
+        <input class="form-input" id="chat-text" placeholder="پیام خود را بنویسید…" maxlength="2000" autocomplete="off" aria-label="متن پیام">
+        <button class="btn btn-primary" type="submit">ارسال</button>
+      </form>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-top:12px" id="chat-close-btn">بستن گفتگو</button>
+    <p class="form-help">پاسخ‌های بعدی شما نیز از طریق همین صفحه و ایمیل اعلام می‌شود.</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/chat.js" defer></script>
+{% endblock %}

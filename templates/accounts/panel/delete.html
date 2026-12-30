@@ -1,0 +1,31 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}حذف حساب{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">درخواست حذف اطلاعات حساب</h2>
+{% if existing %}
+  <div class="alert alert-info">
+    شما درخواست حذف حساب را در تاریخ {{ existing.requested_at|jdate }} ثبت کرده‌اید و وضعیت آن «{{ existing.get_status_display }}» است.
+  </div>
+{% else %}
+  <div class="card" style="padding:26px;max-width:560px">
+    <p style="font-size:13.5px">
+      با ثبت این درخواست، پس از بررسی، تمام اطلاعات شخصی شما (پروفایل، آدرس‌ها، علاقه‌مندی‌ها و ...)
+      حذف و حساب غیرفعال می‌شود. برای حفظ صحت صورت‌حساب، سوابق سفارش‌ها به‌صورت <strong>بی‌نام</strong> نگه داشته می‌شوند.
+    </p>
+    <p class="muted" style="font-size:12.5px">قبل از حذف می‌توانید <a href="{% url 'panel:panel-export' %}">خروجی کامل اطلاعات خود</a> را دریافت کنید.</p>
+    <form method="post">
+      {% csrf_token %}
+      <label class="checkbox-label" style="margin-bottom:12px">
+        <input class="form-checkbox" type="checkbox" name="confirm" required>
+        <span>می‌دانم این عملیات بازگشت‌پذیر نیست.</span>
+      </label>
+      <div class="form-field">
+        <label class="form-label" for="reason">دلیل حذف (اختیاری)</label>
+        <textarea class="form-input" id="reason" name="reason" rows="3" maxlength="300"></textarea>
+      </div>
+      <button class="btn btn-danger btn-block" type="submit">ثبت درخواست حذف حساب</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

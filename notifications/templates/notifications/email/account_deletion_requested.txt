@@ -1,0 +1,6 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+سلام {{ user.get_full_name|default:user.email }} عزیز؛
+
+درخواست حذف اطلاعات حساب شما در فروشگاه {{ site_name }} ثبت شد و پس از بررسی اعلام می‌شود.
+{% endblock %}

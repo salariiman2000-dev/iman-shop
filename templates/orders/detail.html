@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}سفارش {{ order.number }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><span class="sep">/</span>
+    <a href="{% url 'orderspanel:panel-orders' %}">سفارش‌های من</a><span class="sep">/</span>
+    <span class="current">{{ order.number }}</span>
+  </nav>
+
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
+    <h1 style="font-size:21px;margin:0">سفارش {{ order.number }}</h1>
+    <span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span>
+    <span class="muted" style="font-size:12.5px">ثبت: {{ order.created_at|jdatetime }}</span>
+  </div>
+
+  <div class="checkout-layout">
+    <div>
+      <!-- اقلام -->
+      <section class="card" style="padding:6px 0;margin-bottom:18px;overflow:hidden">
+        <table class="data-table">
+          <thead>
+            <tr><th>محصول</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+              <tr>
+                <td>
+                  <a href="{{ item.product.get_absolute_url }}">{{ item.name }}</a>
+                  {% if item.attributes %}<div class="muted" style="font-size:12px">{{ item.attributes }}</div>{% endif %}
+                </td>
+                <td>{{ item.unit_price|price }}</td>
+                <td>{{ item.quantity|fa }}</td>
+                <td>{{ item.line_total|price }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- آدرس و ارسال -->
+      <section class="card" style="padding:22px;margin-bottom:18px">
+        <h3 style="margin:0 0 10px;font-size:15px">اطلاعات ارسال</h3>
+        <p style="margin:0;font-size:13.5px" class="muted">
+          گیرنده: {{ order.receiver_name }} — {{ order.receiver_phone|fa }}<br>
+          {{ order.province }}، {{ order.city }}، {{ order.address_line }}<br>
+          کد پستی: {{ order.postal_code|fa }} — روش ارسال: {{ order.get_shipping_method_display }}
+          {% if order.tracking_code %}<br>کد رهگیری پستی: <strong>{{ order.tracking_code }}</strong>{% endif %}
+        </p>
+      </section>
+
+      <!-- پرداخت‌ها -->
+      {% if order.payments.all %}
+        <section class="card" style="padding:22px;margin-bottom:18px">
+          <h3 style="margin:0 0 12px;font-size:15px">پرداخت‌ها</h3>
+          {% for payment in order.payments.all %}
+            <div class="summary-row">
+              <span>{{ payment.get_method_display }} — {{ payment.get_status_display }} {% if payment.ref_number %}(مرجع {{ payment.ref_number|fa }}){% endif %}</span>
+              <span>{{ payment.amount|price }} تومان</span>
+            </div>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <!-- اقدامات -->
+      <section class="card" style="padding:22px">
+        {% if order.status == "pending_payment" and order.payable_amount > 0 %}
+          <form method="post" action="{% url 'orders:order-pay' order.number %}">
+            {% csrf_token %}
+            <button class="btn btn-primary btn-block" type="submit">پرداخت سفارش ({{ order.payable_amount|price }} تومان)</button>
+          </form>
+        {% endif %}
+        {% if order.can_user_cancel %}
+          <form method="post" action="{% url 'tracking:cancel' order.number %}"
+                onsubmit="return confirm('از لغو این سفارش مطمئن هستید؟ در صورت پرداخت، مبلغ به کیف پول شما بازگردانده می‌شود.')">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-block" type="submit" style="margin-top:10px">لغو سفارش</button>
+          </form>
+        {% endif %}
+        <a class="btn btn-ghost btn-block" style="margin-top:10px" href="{% url 'support:ticket-create' %}">ثبت شکایت یا درخواست برای این سفارش</a>
+        <a class="btn btn-accent btn-block" style="margin-top:10px" href="/chat/?order={{ order.number }}">💬 گفتگوی آنلاین درباره این سفارش</a>
+      </section>
+    </div>
+
+    <aside>
+      <div class="card" style="padding:22px;margin-bottom:18px">
+        <h3 style="margin:0 0 12px;font-size:15px">صورت حساب</h3>
+        <div class="summary-row"><span>جمع اقلام</span><span>{{ order.subtotal|price }}</span></div>
+        {% if order.discount_amount %}<div class="summary-row" style="color:var(--danger)"><span>تخفیف</span><span>−{{ order.discount_amount|price }}</span></div>{% endif %}
+        {% if order.points_value %}<div class="summary-row" style="color:var(--danger)"><span>امتیاز وفاداری ({{ order.points_used|fa }} امتیاز)</span><span>−{{ order.points_value|price }}</span></div>{% endif %}
+        <div class="summary-row"><span>مالیات</span><span>{{ order.tax_amount|price }}</span></div>
+        <div class="summary-row"><span>ارسال</span><span>{{ order.shipping_cost|price }}</span></div>
+        {% if order.wallet_amount %}<div class="summary-row"><span>کیف پول</span><span>−{{ order.wallet_amount|price }}</span></div>{% endif %}
+        <div class="summary-total"><span>مبلغ کل</span><span>{{ order.total|price }} تومان</span></div>
+        {% if order.payable_amount > 0 %}
+          <div class="summary-row" style="margin-top:8px"><span>پرداخت درگاه</span><span>{{ order.payable_amount|price }}</span></div>
+        {% endif %}
+      </div>
+
+      <div class="card" style="padding:22px">
+        <h3 style="margin:0 0 16px;font-size:15px">وضعیت سفارش</h3>
+        <div class="timeline">
+          {% for event in order.timeline %}
+            <div class="timeline-item {% if forloop.last %}current{% else %}done{% endif %}">
+              <div class="timeline-title">
+                {% if event.to_status == "pending_payment" %}در انتظار پرداخت
+                {% elif event.to_status == "paid" %}پرداخت‌شده
+                {% elif event.to_status == "processing" %}در حال آماده‌سازی
+                {% elif event.to_status == "shipped" %}ارسال‌شده
+                {% elif event.to_status == "delivered" %}تحویل‌شده
+                {% elif event.to_status == "canceled" %}لغوشده
+                {% elif event.to_status == "refunded" %}مرجوع‌شده{% endif %}
+              </div>
+              {% if event.note %}<div class="timeline-note">{{ event.note }}</div>{% endif %}
+              <div class="timeline-date">{{ event.created_at|jdatetime }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

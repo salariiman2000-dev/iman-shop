@@ -1,0 +1,10 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام؛</p>
+  <p>برای تأیید عضویت در خبرنامه <strong>{{ site_name }}</strong> روی دکمه زیر کلیک کنید:</p>
+  <div style="text-align:center;margin:22px 0;">
+    <a href="{{ site_url }}/newsletter/confirm/{{ subscriber.token }}/"
+       style="background:#0d6b57;color:#ffffff;text-decoration:none;padding:12px 34px;border-radius:9px;font-size:15px;display:inline-block;font-weight:bold;">تأیید عضویت</a>
+  </div>
+  <p style="color:#6b7280;font-size:12px;">اگر شما این درخواست را ثبت نکرده‌اید، این ایمیل را نادیده بگیرید.</p>
+{% endblock %}

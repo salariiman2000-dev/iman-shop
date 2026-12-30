@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}{% if group %}ویرایش نقش{% else %}نقش جدید{% endif %}{% endblock %}
+{% block page_title %}{% if group %}ویرایش نقش: {{ group.name }}{% else %}نقش جدید{% endif %}{% endblock %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="adm-card adm-form" style="max-width:900px">
+    <div class="form-field">
+      <label class="form-label" for="role-name">نام نقش</label>
+      <input class="adm-input" id="role-name" name="name" value="{{ group.name|default:'' }}" required>
+    </div>
+    <label class="checkbox-label" style="margin-bottom:16px">
+      <input type="checkbox" onchange="document.querySelectorAll('.perm-list input').forEach(cb => cb.checked = this.checked)">
+      <span><strong>انتخاب همه مجوزها</strong></span>
+    </label>
+    {% for key, perms in perms_by_model.items %}
+      <div class="perm-group">
+        <h4>{{ key }}</h4>
+        <div class="perm-list">
+          {% for perm in perms %}
+            <label>
+              <input type="checkbox" name="perms" value="{{ perm.pk }}" {% if perm.pk in group_perms %}checked{% endif %}>
+              <span>{{ perm.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <div class="adm-form-actions">
+      <button class="btn btn-primary" type="submit">ذخیره نقش</button>
+      <a class="btn btn-ghost" href="{% url 'dashboard:roles' %}">انصراف</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

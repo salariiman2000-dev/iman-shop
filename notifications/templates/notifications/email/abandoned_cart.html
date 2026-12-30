@@ -1,0 +1,14 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام {{ user.get_full_name|default:user.email }} عزیز؛</p>
+  <p>به نظر می‌رسد سبد خرید شما در <strong>{{ site_name }}</strong> رها شده است! اقلام سبد شما:</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e8ea;border-radius:10px;overflow:hidden;font-size:13px;">
+    {% for item in items %}
+      <tr><td style="padding:9px 12px;border-top:1px solid #eef0f1;">{{ item.name }} × {{ item.quantity }}</td><td style="padding:9px 12px;border-top:1px solid #eef0f1;">{{ item.price }} تومان</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:12px;">مجموع: <strong>{{ subtotal }} تومان</strong></p>
+  <div style="text-align:center;margin:20px 0;">
+    <a href="{{ site_url }}/cart/" style="background:#0d6b57;color:#fff;text-decoration:none;padding:11px 30px;border-radius:9px;font-weight:bold;">ادامه خرید</a>
+  </div>
+{% endblock %}

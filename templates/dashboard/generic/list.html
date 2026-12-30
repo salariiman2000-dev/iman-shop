@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}{{ config.title }}{% endblock %}
+{% block page_title %}{{ config.title }}{% endblock %}
+{% block content %}
+{% if config.help_text %}<div class="adm-help">💡 {{ config.help_text }}</div>{% endif %}
+
+<div class="adm-toolbar">
+  <form method="get">
+    <input class="adm-input" type="search" name="q" value="{{ query }}" placeholder="جستجو…">
+    {% for field_name, data in filter_data.items %}
+      <select name="{{ field_name }}" onchange="this.form.submit()">
+        <option value="">همه</option>
+        {% for value, label in data.choices %}
+          <option value="{{ value }}" {% if data.current|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    {% endfor %}
+    <button class="btn btn-primary btn-sm" type="submit">جستجو</button>
+  </form>
+  {% if config.exportable %}
+    <div class="adm-export">
+      <a class="btn btn-ghost btn-sm" href="?{{ request.GET.urlencode }}&export=csv">CSV</a>
+      <a class="btn btn-ghost btn-sm" href="?{{ request.GET.urlencode }}&export=xlsx">Excel</a>
+      <a class="btn btn-ghost btn-sm" href="?{{ request.GET.urlencode }}&export=pdf">PDF</a>
+    </div>
+  {% endif %}
+  {% if not config.read_only and config.addable %}
+    <a class="btn btn-primary btn-sm" href="{% url 'dashboard:entity-add' key=config.key %}">+ {{ config.singular }} جدید</a>
+  {% endif %}
+  <span class="adm-count">{{ page_obj.paginator.count|fa }} رکورد</span>
+</div>
+
+<div class="adm-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% for name, label in columns %}<th>{{ label }}</th>{% endfor %}
+        <th>عملیات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          {% for cell in item.cells %}<td>{{ cell }}</td>{% endfor %}
+          <td class="adm-actions-cell">
+            {% if config.detail_url %}
+              <a class="btn btn-ghost btn-sm" href="{% url config.detail_url item.obj.pk %}">مشاهده</a>
+            {% elif not config.read_only %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:entity-edit' key=config.key pk=item.obj.pk %}">ویرایش</a>
+            {% endif %}
+            {% if not config.read_only %}
+              <a class="btn btn-danger btn-sm" href="{% url 'dashboard:entity-delete' key=config.key pk=item.obj.pk %}">حذف</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ columns|length|add:1 }}" class="center muted" style="padding:30px">رکوردی یافت نشد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" with products=page_obj %}
+{% endblock %}

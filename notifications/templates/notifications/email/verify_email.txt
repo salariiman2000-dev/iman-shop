@@ -1,0 +1,10 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+سلام {{ user.get_full_name|default:user.email }} عزیز؛
+
+برای فعال‌سازی حساب کاربری خود در فروشگاه {{ site_name }} روی لینک زیر کلیک کنید:
+
+{{ site_url }}/accounts/verify/{{ token }}/
+
+این لینک تا ۲۴ ساعت معتبر است.
+{% endblock %}

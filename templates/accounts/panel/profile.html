@@ -1,0 +1,21 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}اطلاعات شخصی{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">اطلاعات شخصی</h2>
+<div class="card" style="padding:26px;max-width:560px">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-field">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for err in field.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+        {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">ذخیره تغییرات</button>
+  </form>
+</div>
+<a class="btn btn-ghost" style="margin-top:14px" href="{% url 'panel:panel-password' %}">تغییر رمز عبور</a>
+{% endblock %}

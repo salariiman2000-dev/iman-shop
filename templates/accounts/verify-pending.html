@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}تأیید ایمیل — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-card">
+    <div style="font-size:46px" class="center">📧</div>
+    <h1 class="auth-title">ایمیل خود را تأیید کنید</h1>
+    <p class="center muted" style="font-size:13.5px">
+      برای فعال‌سازی کامل حساب و امکان خرید، روی لینکی که به <strong>{{ user.email }}</strong> ارسال شد کلیک کنید.
+    </p>
+    {% if token %}
+      <p class="form-help center">این لینک تا {{ token.expires_at|jdatetime }} اعتبار دارد.</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-outline btn-block" type="submit">ارسال مجدد ایمیل تأیید</button>
+    </form>
+    <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:10px">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-block" type="submit">خروج از حساب</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

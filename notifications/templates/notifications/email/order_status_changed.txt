@@ -1,0 +1,6 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+سلام {{ order.user.get_full_name|default:order.user.email }} عزیز؛
+
+وضعیت سفارش {{ order.number }} بروزرسانی شد: {{ order.get_status_display }}{% if order.tracking_code %} (کد رهگیری: {{ order.tracking_code }}){% endif %}.
+{% endblock %}

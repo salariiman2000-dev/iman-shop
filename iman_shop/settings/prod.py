@@ -1,0 +1,41 @@
+"""تنظیمات محیط تولید — امنیت سخت‌گیرانه."""
+import sys
+
+from .base import *  # noqa: F401,F403
+from .base import SECRET_KEY
+
+DEBUG = False
+
+if not SECRET_KEY or SECRET_KEY == "django-insecure-dev-only-key-change-me-in-env":
+    raise RuntimeError(
+        "برای محیط تولید، DJANGO_SECRET_KEY معتبر در فایل .env الزامی است."
+    )
+
+# --- کوکی‌های امن ---
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+
+# --- هدرهای امنیتی ---
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = "DENY"
+SECURE_SSL_REDIRECT = True
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# --- کش دیتابیسی برای محدودسازی نرخ درخواست ---
+CACHES["default"] = {  # noqa: F405
+    "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+    "LOCATION": "iman_cache",
+    "KEY_PREFIX": "iman",
+}
+if "test" in sys.argv:
+    # در اجرای تست، کش در حافظه سبک‌تر است
+    CACHES["default"] = {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "iman-test",
+    }

@@ -1,0 +1,123 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}سفارش {{ order.number }}{% endblock %}
+{% block page_title %}سفارش {{ order.number }}{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start">
+  <div>
+    <div class="adm-card" style="padding:20px;margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span>
+        <span class="muted" style="font-size:12.5px">ثبت: {{ order.created_at|jdatetime }}{% if order.paid_at %} · پرداخت: {{ order.paid_at|jdatetime }}{% endif %}</span>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>محصول</th><th>تنوع</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td class="muted">{{ item.attributes|default:"—" }}</td>
+              <td>{{ item.unit_price|price }}</td>
+              <td>{{ item.quantity|fa }}</td>
+              <td>{{ item.line_total|price }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="adm-card" style="padding:20px;margin-bottom:16px">
+      <h3 style="margin:0 0 10px;font-size:15px">اطلاعات مشتری و ارسال</h3>
+      <p style="font-size:13px;margin:0" class="muted">
+        <strong>{{ order.user.get_full_name|default:order.user.email }}</strong>
+        (<a href="{% url 'dashboard:user-detail' order.user.pk %}">پروفایل مشتری</a>)<br>
+        گیرنده: {{ order.receiver_name }} — {{ order.receiver_phone|fa }}<br>
+        {{ order.province }}، {{ order.city }}، {{ order.address_line }}<br>
+        کد پستی: {{ order.postal_code|fa }} — روش ارسال: {{ order.get_shipping_method_display }}
+        {% if order.tracking_code %}<br>کد رهگیری پستی: <strong>{{ order.tracking_code }}</strong>{% endif %}
+        {% if order.note %}<br>یادداشت مشتری: {{ order.note }}{% endif %}
+      </p>
+    </div>
+
+    <div class="adm-card" style="padding:20px;margin-bottom:16px">
+      <h3 style="margin:0 0 12px;font-size:15px">پرداخت‌ها و بازپرداخت‌ها</h3>
+      <table class="data-table">
+        <thead><tr><th>روش</th><th>مبلغ</th><th>وضعیت</th><th>trackId</th><th>مرجع</th></tr></thead>
+        <tbody>
+          {% for payment in order.payments.all %}
+            <tr>
+              <td>{{ payment.get_method_display }}</td>
+              <td>{{ payment.amount|price }}</td>
+              <td>{{ payment.get_status_display }}</td>
+              <td style="direction:ltr" class="muted">{{ payment.track_id|default:"—" }}</td>
+              <td style="direction:ltr" class="muted">{{ payment.ref_number|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="muted center">پرداخت درگاهی برای این سفارش ثبت نشده (کیف پول/امتیاز یا در انتظار).</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if order.refunds.all %}
+        <h4 style="font-size:13.5px;margin:14px 0 8px">بازپرداخت‌ها</h4>
+        {% for refund in order.refunds.all %}
+          <form method="post" action="{% url 'dashboard:refund-status' refund.pk %}" class="summary-row" style="align-items:center">
+            {% csrf_token %}
+            <span>{{ refund.amount|price }} تومان — {{ refund.get_status_display }} {% if refund.note %}({{ refund.note }}){% endif %}</span>
+            <select name="status" class="adm-input" style="width:auto;font-size:12px">
+              <option value="processed" {% if refund.status == 'processed' %}selected{% endif %}>انجام‌شده از درگاه</option>
+              <option value="wallet" {% if refund.status == 'wallet' %}selected{% endif %}>واریز به کیف پول</option>
+              <option value="rejected" {% if refund.status == 'rejected' %}selected{% endif %}>رد‌شده</option>
+              <option value="pending" {% if refund.status == 'pending' %}selected{% endif %}>در انتظار</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" type="submit">بروزرسانی</button>
+          </form>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="adm-card" style="padding:20px;margin-bottom:16px">
+      <h3 style="margin:0 0 12px;font-size:15px">تغییر وضعیت سفارش</h3>
+      <form method="post" action="{% url 'dashboard:order-status' order.pk %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <label class="form-label" for="status-select">وضعیت جدید</label>
+          {{ form.status }}
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tracking-input">کد رهگیری پستی</label>
+          <input class="adm-input" id="tracking-input" name="tracking_code" value="{{ order.tracking_code }}" dir="ltr">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="status-note">توضیح برای مشتری (ایمیل می‌شود)</label>
+          <textarea class="adm-input" id="status-note" name="note" rows="2"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">اعمال و اطلاع به مشتری</button>
+      </form>
+      <form method="post" action="{% url 'dashboard:order-refund' order.pk %}" style="margin-top:12px" onsubmit="return confirm('بازپرداخت ثبت شود؟')">
+        {% csrf_token %}
+        <div class="form-field">
+          <label class="form-label" for="refund-amount">ثبت بازپرداخت (تومان)</label>
+          <input class="adm-input" id="refund-amount" name="amount" value="{{ order.payable_amount }}" dir="ltr">
+        </div>
+        <div class="form-field">
+          <input class="adm-input" name="note" placeholder="توضیح بازپرداخت">
+        </div>
+        <button class="btn btn-danger btn-block" type="submit">ثبت بازپرداخت</button>
+      </form>
+    </div>
+
+    <div class="adm-card" style="padding:20px">
+      <h3 style="margin:0 0 14px;font-size:15px">صورت حساب</h3>
+      <div class="summary-row"><span>جمع اقلام</span><span>{{ order.subtotal|price }}</span></div>
+      <div class="summary-row"><span>تخفیف</span><span>−{{ order.discount_amount|price }}</span></div>
+      <div class="summary-row"><span>امتیازها</span><span>−{{ order.points_value|price }}</span></div>
+      <div class="summary-row"><span>مالیات</span><span>{{ order.tax_amount|price }}</span></div>
+      <div class="summary-row"><span>ارسال</span><span>{{ order.shipping_cost|price }}</span></div>
+      <div class="summary-row"><span>کیف پول</span><span>−{{ order.wallet_amount|price }}</span></div>
+      <div class="summary-total"><span>مبلغ کل</span><span>{{ order.total|price }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

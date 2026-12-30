@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}{{ page.meta_title|default:page.title }}{% endblock %}
+{% block meta_description %}{{ page.meta_description }}{% endblock %}
+{% block seo_extra %}
+  <link rel="canonical" href="{{ site_url }}{{ page.get_absolute_url }}">
+  {% if page.og_image %}<meta property="og:image" content="{{ site_url }}{{ page.og_image.url }}">{% endif %}
+  {% if page.noindex %}<meta name="robots" content="noindex">{% endif %}
+{% endblock %}
+{% block content %}
+<div class="container">
+  {% if page.slug != "home" %}{% include "_breadcrumbs.html" %}{% endif %}
+  {% if page.slug != "home" %}<h1 style="font-size:24px;margin:0 0 24px">{{ page.title }}</h1>{% endif %}
+
+  {% include "pages/_banners.html" %}
+
+  {% for section in sections %}
+    {% if section.section_type == "hero" %}
+      <section class="hero">
+        <h1>{{ section.title }}</h1>
+        {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+        {% if section.button_text %}
+          <a class="btn btn-lg" href="{{ section.button_url|default:'#' }}">{{ section.button_text }}</a>
+        {% endif %}
+        {% if section.image %}
+          <img class="hero-img" src="{{ section.image.url }}" alt="{{ section.title }}" loading="lazy">
+        {% endif %}
+      </section>
+    {% elif section.section_type == "rich_text" %}
+      <section class="card" style="padding:30px;margin-bottom:28px">
+        {% if section.title %}<h2 class="section-title" style="margin-bottom:16px">{{ section.title }}</h2>{% endif %}
+        <div class="rich-content">{{ section.content|linebreaks }}</div>
+      </section>
+    {% elif section.section_type == "products" %}
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">{{ section.title }}</h2>
+          {% if section.button_text %}
+            <a class="section-more" href="{{ section.button_url|default:'/shop/' }}">{{ section.button_text }}</a>
+          {% endif %}
+        </div>
+        <div class="grid-products">
+          {% for product in section.get_products %}{% include "_product_card.html" %}{% endfor %}
+        </div>
+      </section>
+    {% elif section.section_type == "banner" %}
+      <section class="banner-row" style="margin-bottom:28px">
+        <a class="banner-tile" href="{{ section.link_url|default:'#' }}" style="grid-column:span 2">
+          {% if section.image %}
+            <img src="{{ section.image.url }}" alt="{{ section.title }}" loading="lazy">
+          {% endif %}
+        </a>
+      </section>
+    {% elif section.section_type == "categories" %}
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">{{ section.title }}</h2></div>
+        <div class="category-tiles">
+          {% for cat in menu_categories %}
+            <a class="category-tile" href="{{ cat.get_absolute_url }}">
+              {% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">{% endif %}
+              <span>{{ cat.name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% elif section.section_type == "cta" %}
+      <section class="cta-band">
+        <h2>{{ section.title }}</h2>
+        {% if section.subtitle %}<p>{{ section.subtitle }}</p>{% endif %}
+        {% if section.button_text %}
+          <a class="btn btn-accent btn-lg" href="{{ section.button_url|default:'#' }}">{{ section.button_text }}</a>
+        {% endif %}
+      </section>
+    {% elif section.section_type == "features" %}
+      <section class="features-strip">
+        <div class="feature-card">
+          <div class="feature-icon">🚚</div>
+          <div><strong>ارسال سریع</strong><div class="muted" style="font-size:12.5px">به سراسر کشور</div></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <div><strong>پرداخت امن</strong><div class="muted" style="font-size:12.5px">درگاه زیبال</div></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">↩️</div>
+          <div><strong>۷ روز ضمانت بازگشت</strong><div class="muted" style="font-size:12.5px">بدون قید و شرط</div></div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☎️</div>
+          <div><strong>پشتیبانی واقعی</strong><div class="muted" style="font-size:12.5px">چت و تیکت و ایمیل</div></div>
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}جستجوی «{{ query }}» — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+
+  {% if recent_searches %}
+    <div class="chip-cloud" style="margin-bottom:16px">
+      <span class="muted" style="font-size:12.5px">جستجوهای اخیر شما:</span>
+      {% for item in recent_searches %}
+        <a class="skill-chip" href="/search/?q={{ item|urlencode }}">{{ item }}</a>
+      {% endfor %}
+      <button class="skill-chip" id="clear-search-history" style="border-color:var(--danger);color:var(--danger)">پاک کردن</button>
+    </div>
+  {% endif %}
+
+  <div class="shop-layout">
+    {% include "_filters.html" %}
+    <div>
+      <div class="shop-toolbar">
+        <div>
+          <button class="btn btn-ghost btn-sm filter-toggle-btn" onclick="document.getElementById('filters-panel').classList.toggle('open')">فیلترها ⊞</button>
+          <span class="result-count">
+            {% if query %}نتایج «{{ query }}»: {{ total_results|fa }} محصول{% else %}جستجو در فروشگاه ایمان{% endif %}
+          </span>
+        </div>
+        <form method="get" style="display:flex;gap:8px;align-items:center">
+          <input type="hidden" name="q" value="{{ query }}">
+          <label for="sort-select" class="muted" style="font-size:12.5px">مرتب‌سازی:</label>
+          <select name="sort" id="sort-select" onchange="this.form.submit()">
+            {% for value, label in sort_options.items %}
+              <option value="{{ value }}" {% if current_sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if products.object_list %}
+        <div class="grid-products">
+          {% for product in products.object_list %}{% include "_product_card.html" %}{% endfor %}
+        </div>
+        {% include "_pagination.html" %}
+      {% else %}
+        <div class="card" style="padding:50px;text-align:center">
+          {% if corrected %}
+            <p>نتیجه‌ای برای «{{ query }}» پیدا نشد.</p>
+            <p>آیا منظورتان <a href="/search/?q={{ corrected|urlencode }}"><strong>{{ corrected }}</strong></a> بود؟</p>
+          {% elif query %}
+            <p>نتیجه‌ای برای «{{ query }}» پیدا نشد.</p>
+            <p class="muted" style="font-size:13px">از <a href="/search/image/">جستجوی تصویری</a> هم می‌توانید استفاده کنید.</p>
+          {% else %}
+            <p>عبارت مورد نظر خود را در کادر بالای صفحه جستجو کنید.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("clear-search-history")?.addEventListener("click", async () => {
+  await IMAN.post("/search/history/clear/", {});
+  window.location.reload();
+});
+</script>
+{% endblock %}

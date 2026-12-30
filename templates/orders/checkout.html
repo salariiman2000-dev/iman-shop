@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}تسویه حساب — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><span class="sep">/</span>
+    <a href="{% url 'cart:view' %}">سبد خرید</a><span class="sep">/</span>
+    <span class="current">تسویه حساب</span>
+  </nav>
+  <h1 style="font-size:22px;margin:0 0 22px">تسویه حساب</h1>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <form method="post" id="checkout-form">
+    {% csrf_token %}
+    <div class="checkout-layout">
+      <div>
+        <section class="card" style="padding:22px;margin-bottom:18px">
+          <h3 style="margin:0 0 16px;font-size:16px">۱. آدرس ارسال</h3>
+          {% for address in addresses %}
+            <label class="address-option {% if selected_address.pk == address.pk %}selected{% endif %}">
+              <input type="radio" name="address_id" value="{{ address.pk }}"
+                     {% if selected_address.pk == address.pk %}checked{% endif %} required>
+              <div class="address-body">
+                <strong>{{ address.title }}</strong> — {{ address.receiver_name }}
+                {% if address.is_default %}<span class="badge badge-new">پیش‌فرض</span>{% endif %}
+                <br>{{ address.province }}، {{ address.city }}، {{ address.line }}
+                <br>کد پستی: {{ address.postal_code|fa }} — موبایل: {{ address.phone|fa }}
+              </div>
+            </label>
+          {% endfor %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'panel:panel-address-add' %}">+ افزودن آدرس جدید</a>
+        </section>
+
+        <section class="card" style="padding:22px;margin-bottom:18px">
+          <h3 style="margin:0 0 16px;font-size:16px">۲. روش ارسال</h3>
+          <div style="display:grid;gap:10px">
+            <label class="radio-card {% if shipping_method == "normal" %}selected{% endif %}">
+              <input type="radio" name="shipping_method" value="normal" {% if shipping_method != "express" %}checked{% endif %}>
+              <span>پست عادی (۳ تا ۵ روز کاری)</span>
+            </label>
+            <label class="radio-card {% if shipping_method == "express" %}selected{% endif %}">
+              <input type="radio" name="shipping_method" value="express" {% if shipping_method == "express" %}checked{% endif %}>
+              <span>ارسال فوری (۲۴ ساعته)</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="card" style="padding:22px;margin-bottom:18px">
+          <h3 style="margin:0 0 16px;font-size:16px">۳. تخفیف و پرداخت</h3>
+          <div class="form-field">
+            <label class="form-label" for="coupon_code">کد تخفیف (عمومی یا اختصاصی)</label>
+            <div style="display:flex;gap:8px">
+              <input class="form-input" id="coupon_code" name="coupon_code" value="{{ coupon_code }}" placeholder="IMAN-...">
+            </div>
+            <p class="form-help">کد اعمال‌شده روی سبد: {% if cart.coupon %}{{ cart.coupon.code }}{% else %}ندارد{% endif %}</p>
+          </div>
+
+          {% if loyalty_points > 0 %}
+            <label class="checkbox-label" style="margin-bottom:12px">
+              <input class="form-checkbox" type="checkbox" name="use_points" {% if request.POST.use_points %}checked{% endif %}>
+              <span>استفاده از {{ loyalty_points|fa }} امتیاز وفاداری (حداکثر {{ max_redeem_points|fa }} امتیاز قابل استفاده در این سفارش)</span>
+            </label>
+          {% endif %}
+          {% if wallet_balance > 0 %}
+            <label class="checkbox-label" style="margin-bottom:12px">
+              <input class="form-checkbox" type="checkbox" name="use_wallet" {% if request.POST.use_wallet %}checked{% endif %}>
+              <span>پرداخت از کیف پول (موجودی: {{ wallet_balance|price }} تومان)</span>
+            </label>
+          {% endif %}
+
+          <div class="form-field">
+            <label class="form-label" for="order-note">یادداشت سفارش (اختیاری)</label>
+            <textarea class="form-input" id="order-note" name="note" rows="2" maxlength="300">{{ note }}</textarea>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card summary-card" style="padding:22px">
+        <h3 style="margin:0 0 14px;font-size:16px">صورت حساب</h3>
+        {% for item in items %}
+          <div class="summary-row">
+            <span>{{ item.product.name }}{% if item.variant_title %} ({{ item.variant_title }}){% endif %} × {{ item.quantity|fa }}</span>
+            <span>{{ item.line_total|price }}</span>
+          </div>
+        {% endfor %}
+        <hr style="border-color:var(--border);border-style:dashed">
+        <div class="summary-row"><span>جمع اقلام</span><span>{{ totals.subtotal|price }}</span></div>
+        {% if totals.discount_amount %}
+          <div class="summary-row" style="color:var(--danger)"><span>تخفیف</span><span>−{{ totals.discount_amount|price }}</span></div>
+        {% endif %}
+        {% if totals.points_value %}
+          <div class="summary-row" style="color:var(--danger)"><span>امتیازهای وفاداری</span><span>−{{ totals.points_value|price }}</span></div>
+        {% endif %}
+        <div class="summary-row"><span>مالیات</span><span>{{ totals.tax_amount|price }}</span></div>
+        <div class="summary-row"><span>هزینه ارسال</span><span>{{ totals.shipping_cost|price }}</span></div>
+        {% if totals.wallet_amount %}
+          <div class="summary-row"><span>پرداخت از کیف پول</span><span>−{{ totals.wallet_amount|price }}</span></div>
+        {% endif %}
+        <div class="summary-total"><span>مبلغ قابل پرداخت</span><span>{{ totals.payable_amount|price }} تومان</span></div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:16px">
+          {% if totals.payable_amount > 0 %}پرداخت و ثبت سفارش{% else %}ثبت نهایی سفارش{% endif %}
+        </button>
+        <p class="form-help center" style="margin-top:10px">پرداخت امن از طریق درگاه زیبال</p>
+      </aside>
+    </div>
+  </form>
+</div>
+{% endblock %}

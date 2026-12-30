@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}{{ brand.name }} — {{ site.site_name }}{% endblock %}
+{% block meta_description %}{{ brand.meta_description|default:brand.description|default:brand.name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <div class="card" style="display:flex;gap:20px;align-items:center;padding:22px;margin-bottom:24px">
+    {% if brand.logo %}
+      <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" style="width:72px;height:72px;object-fit:contain">
+    {% endif %}
+    <div>
+      <h1 style="margin:0;font-size:22px">{{ brand.name }}</h1>
+      {% if brand.description %}<p class="muted" style="margin:6px 0 0;font-size:13px">{{ brand.description }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="shop-layout">
+    {% include "_filters.html" %}
+    <div>
+      <div class="shop-toolbar">
+        <button class="btn btn-ghost btn-sm filter-toggle-btn" onclick="document.getElementById('filters-panel').classList.toggle('open')">فیلترها ⊞</button>
+        <span class="result-count">{{ total_results|fa }} محصول</span>
+        <form method="get" style="display:flex;gap:8px;align-items:center">
+          <label for="sort-select" class="muted" style="font-size:12.5px">مرتب‌سازی:</label>
+          <select name="sort" id="sort-select" onchange="this.form.submit()">
+            {% for value, label in sort_options.items %}
+              <option value="{{ value }}" {% if current_sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      {% if products.object_list %}
+        <div class="grid-products">
+          {% for product in products.object_list %}{% include "_product_card.html" %}{% endfor %}
+        </div>
+        {% include "_pagination.html" %}
+      {% else %}
+        <div class="card center" style="padding:46px">محصولی برای این برند یافت نشد.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

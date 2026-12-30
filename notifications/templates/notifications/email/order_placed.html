@@ -1,0 +1,13 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام {{ order.user.get_full_name|default:order.user.email }} عزیز؛</p>
+  <p>سفارش شما در فروشگاه <strong>{{ site_name }}</strong> با شماره <strong>{{ order.number }}</strong> ثبت شد.</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e8ea;border-radius:10px;overflow:hidden;font-size:13px;">
+    <tr style="background:#f9fafa;"><th style="text-align:right;padding:9px 12px;color:#64707d;">محصول</th><th style="text-align:right;padding:9px 12px;color:#64707d;">تعداد</th><th style="text-align:right;padding:9px 12px;color:#64707d;">مبلغ</th></tr>
+    {% for item in order.items.all %}
+      <tr><td style="padding:9px 12px;border-top:1px solid #eef0f1;">{{ item.name }}</td><td style="padding:9px 12px;border-top:1px solid #eef0f1;">{{ item.quantity }}</td><td style="padding:9px 12px;border-top:1px solid #eef0f1;">{{ item.line_total }} تومان</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top:14px;">مبلغ کل: <strong>{{ order.total }} تومان</strong> — مبلغ قابل پرداخت: <strong>{{ order.payable_amount }} تومان</strong></p>
+  <p style="color:#6b7280;font-size:12px;">پس از پرداخت، وضعیت سفارش از طریق ایمیل به شما اعلام می‌شود.</p>
+{% endblock %}

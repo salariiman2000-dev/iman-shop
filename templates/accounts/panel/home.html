@@ -1,0 +1,34 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}داشبورد{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">سلام {{ user.first_name|default:user.full_name }} 👋</h2>
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ orders_count|fa }}</div><div class="stat-label">سفارش ثبت‌شده</div></div>
+  <div class="stat-card"><div class="stat-value">{{ wallet_balance|price }}</div><div class="stat-label">موجودی کیف پول (تومان)</div></div>
+  <div class="stat-card"><div class="stat-value">{{ loyalty_points|fa }}</div><div class="stat-label">امتیاز وفاداری</div></div>
+  <div class="stat-card"><div class="stat-value">{{ wishlist_count|fa }}</div><div class="stat-label">علاقه‌مندی</div></div>
+</div>
+<div class="card" style="padding:6px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px">
+    <h3 style="margin:0;font-size:15px">سفارش‌های اخیر</h3>
+    <a class="section-more" href="{% url 'orderspanel:panel-orders' %}">مشاهده همه</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>شماره</th><th>وضعیت</th><th>مبلغ</th><th>تاریخ</th><th></th></tr></thead>
+    <tbody>
+      {% for order in recent_orders %}
+        <tr>
+          <td><a href="{% url 'tracking:detail' order.number %}" style="direction:ltr">{{ order.number }}</a></td>
+          <td><span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span></td>
+          <td>{{ order.total|price }}</td>
+          <td>{{ order.created_at|jdate }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{% url 'tracking:detail' order.number %}">جزئیات</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="center muted" style="padding:26px">هنوز سفارشی ثبت نکرده‌اید.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

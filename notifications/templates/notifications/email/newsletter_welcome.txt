@@ -1,0 +1,4 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+عضویت شما در خبرنامه {{ site_name }} تأیید شد. تخفیف‌ها و محصولات جدید را اول از همه دریافت می‌کنید.
+{% endblock %}

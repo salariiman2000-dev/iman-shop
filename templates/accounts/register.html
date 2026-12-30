@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}ثبت‌نام — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card auth-card">
+    <h1 class="auth-title">ساخت حساب کاربری</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% for err in form.email.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% for err in form.password1.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% for err in form.password2.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">ثبت‌نام</button>
+    </form>
+    <p class="auth-alt">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'accounts:login' %}">وارد شوید</a></p>
+    <p class="form-help center">با ثبت‌نام، <a href="/p/terms/" target="_blank">قوانین</a> و <a href="/p/privacy/" target="_blank">حریم خصوصی</a> فروشگاه را می‌پذیرید.</p>
+  </div>
+</div>
+{% endblock %}

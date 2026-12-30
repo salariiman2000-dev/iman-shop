@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}ثبت درخواست پشتیبانی — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:21px;margin:0 0 20px">{{ title }}</h1>
+  <div class="card" style="padding:26px;max-width:680px">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-field">
+        <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+        {{ form.subject }}
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+          {{ form.category }}
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
+          {{ form.priority }}
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.order_number.id_for_label }}">{{ form.order_number.label }}</label>
+        {{ form.order_number }}
+        {% for err in form.order_number.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+        {{ form.body }}
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="{{ form.attachment.id_for_label }}">{{ form.attachment.label }}</label>
+        {{ form.attachment }}
+        {% for err in form.attachment.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">ثبت درخواست</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

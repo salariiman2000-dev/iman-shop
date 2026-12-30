@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block title %}حذف {{ config.singular }}{% endblock %}
+{% block page_title %}حذف {{ config.singular }}{% endblock %}
+{% block content %}
+<div class="adm-card adm-form">
+  <div class="alert alert-warning">
+    آیا از حذف «<strong>{{ obj }}</strong>» مطمئن هستید؟ این عملیات بازگشت‌پذیر نیست.
+    اگر رکورد در جای دیگری استفاده شده باشد، جنگو اجازه حذف نمی‌دهد (به‌جای حذف، غیرفعال کنید).
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="adm-form-actions">
+      <button class="btn btn-danger" type="submit">بله، حذف کن</button>
+      <a class="btn btn-ghost" href="{% url 'dashboard:entity-list' key=config.key %}">انصراف</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}درخواست‌های حذف حساب{% endblock %}
+{% block page_title %}درخواست‌های حذف حساب مشتریان{% endblock %}
+{% block content %}
+<div class="adm-table-wrap">
+  <table class="data-table">
+    <thead><tr><th>کاربر</th><th>ایمیل</th><th>دلیل</th><th>وضعیت</th><th>تاریخ</th><th>اقدام</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.user.get_full_name|default:"—" }}</td>
+          <td style="direction:ltr">{{ item.user.email }}</td>
+          <td class="muted">{{ item.reason|default:"—" }}</td>
+          <td>{{ item.get_status_display }}</td>
+          <td>{{ item.requested_at|jdatetime }}</td>
+          <td>
+            {% if item.status == "pending" %}
+              <form method="post" action="{% url 'dashboard:deletion-process' item.pk %}" style="display:flex;gap:6px"
+                    onsubmit="return confirm('تمام اطلاعات شخصی این کاربر حذف شود؟')">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm" name="action" value="process">حذف اطلاعات</button>
+                <button class="btn btn-ghost btn-sm" name="action" value="reject">رد</button>
+              </form>
+            {% else %}
+              <span class="muted">انجام‌شده</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="center muted" style="padding:30px">درخواستی وجود ندارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}بازدیدهای اخیر{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">محصولات اخیراً مشاهده‌شده</h2>
+{% if items %}
+  <div class="grid-products cols-4">
+    {% for item in items %}{% with product=item.product %}{% include "_product_card.html" %}{% endwith %}{% endfor %}
+  </div>
+{% else %}
+  <div class="card center" style="padding:44px">هنوز محصولی مشاهده نکرده‌اید.</div>
+{% endif %}
+{% endblock %}

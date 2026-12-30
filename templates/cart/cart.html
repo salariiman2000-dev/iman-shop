@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}سبد خرید — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><span class="sep">/</span><span class="current">سبد خرید</span>
+  </nav>
+  <h1 style="font-size:22px;margin:0 0 22px">سبد خرید شما</h1>
+
+  {% if items %}
+    <div class="checkout-layout">
+      <div class="card" style="overflow:hidden">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>محصول</th>
+              <th>قیمت واحد</th>
+              <th class="hide-mobile">تعداد</th>
+              <th>جمع</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr data-item-row="{{ item.pk }}">
+                <td>
+                  <div class="cart-product">
+                    {% with image=item.product.primary_image %}
+                      {% if image %}
+                        <img src="{% if image.thumbnail %}{{ image.thumbnail.url }}{% else %}{{ image.image.url }}{% endif %}" alt="{{ item.product.name }}">
+                      {% endif %}
+                    {% endwith %}
+                    <div>
+                      <a class="cart-item-name" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                      {% if item.variant_title %}<div class="cart-item-variant">{{ item.variant_title }}</div>{% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td class="unit-price-cell">{{ item.unit_price|price }}</td>
+                <td class="hide-mobile">
+                  <div class="qty-stepper" style="direction:ltr">
+                    <button class="js-qty" data-item="{{ item.pk }}" data-step="-1" aria-label="کاهش">−</button>
+                    <input class="js-qty-input" data-item="{{ item.pk }}" value="{{ item.quantity }}" inputmode="numeric" aria-label="تعداد">
+                    <button class="js-qty" data-item="{{ item.pk }}" data-step="1" aria-label="افزایش">+</button>
+                  </div>
+                </td>
+                <td class="line-total-cell" data-line="{{ item.pk }}">{{ item.line_total|price }}</td>
+                <td>
+                  <button class="chip-btn js-remove" data-item="{{ item.pk }}" aria-label="حذف">🗑 حذف</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="card summary-card" style="padding:22px">
+        <h3 style="margin:0 0 14px;font-size:16px">خلاصه سفارش</h3>
+
+        <form method="post" action="{% url 'cart:coupon' %}" id="coupon-form" class="js-coupon-form"
+              style="display:flex;gap:8px;margin-bottom:14px">
+          {% csrf_token %}
+          <input class="form-input" name="code" placeholder="کد تخفیف" value="{{ cart.coupon.code|default:'' }}">
+          <button class="btn btn-outline" type="submit" style="white-space:nowrap">اعمال</button>
+        </form>
+
+        <div class="summary-row"><span>جمع اقلام</span><span id="sum-subtotal">{{ totals.subtotal|price }}</span></div>
+        {% if totals.discount_amount %}
+          <div class="summary-row" style="color:var(--danger)"><span>تخفیف ({{ cart.coupon.code }})</span><span id="sum-discount">−{{ totals.discount_amount|price }}</span></div>
+        {% endif %}
+        <div class="summary-row"><span>مالیات</span><span id="sum-tax">{{ totals.tax_amount|price }}</span></div>
+        <div class="summary-row"><span>هزینه ارسال (برآورد)</span><span id="sum-shipping">{{ totals.shipping_cost|price }}</span></div>
+        <div class="summary-total"><span>مبلغ قابل پرداخت</span><span id="sum-total">{{ totals.total|price }} تومان</span></div>
+
+        <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg btn-block" style="margin-top:16px">
+          ادامه و تسویه حساب
+        </a>
+        <a href="{% url 'products:shop' %}" class="btn btn-ghost btn-block" style="margin-top:10px">ادامه خرید</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="card center" style="padding:60px 24px">
+      <div style="font-size:44px;margin-bottom:10px">🛒</div>
+      <h2 style="margin:0 0 8px">سبد خرید شما خالی است</h2>
+      <p class="muted">می‌توانید از میان صدها محصول فروشگاه، خرید خود را آغاز کنید.</p>
+      <a class="btn btn-primary" href="{% url 'products:shop' %}">رفتن به فروشگاه</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/cart.js" defer></script>
+{% endblock %}

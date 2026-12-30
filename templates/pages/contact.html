@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}تماس با ما — {{ site.site_name }}{% endblock %}
+{% block meta_description %}راه‌های ارتباط با پشتیبانی فروشگاه ایمان{% endblock %}
+{% block content %}
+<div class="container" style="max-width:860px">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:24px;margin:0 0 20px">تماس با ما</h1>
+
+  <div class="checkout-layout">
+    <div class="card" style="padding:28px">
+      <h2 class="section-title" style="margin-bottom:14px">راه‌های ارتباطی</h2>
+      <div class="rich-content">
+        <p>📧 <strong>ایمیل:</strong> {{ site.contact_email|default:"support@iman-shop.ir" }}</p>
+        <p>📞 <strong>تلفن پشتیبانی:</strong> {{ site.contact_phone|default:"—" }}</p>
+        <p>📍 <strong>آدرس:</strong> {{ site.address|default:"—" }}</p>
+        <p>🕐 <strong>ساعات پاسخگویی:</strong> {{ site.working_hours|default:"شنبه تا پنجشنبه، ۹ تا ۱۸" }}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <a class="btn btn-primary" href="{% url 'support:ticket-create' %}">ثبت درخواست پشتیبانی</a>
+        <a class="btn btn-accent" href="{% url 'chat:page' %}">گفتگوی آنلاین</a>
+      </div>
+    </div>
+
+    <div class="card" style="padding:28px">
+      <h2 class="section-title" style="margin-bottom:14px">پیام سریع</h2>
+      <p class="muted" style="font-size:13px;margin-top:0">
+        برای ثبت پیام سریع، یک تیکت پشتیبانی باز می‌کنیم تا سابقه گفتگو حفظ شود.
+      </p>
+      <a class="btn btn-outline btn-block" href="{% url 'support:ticket-create' %}">ارسال پیام</a>
+      <p class="form-help center" style="margin-top:12px">پاسخ به پیام شما از طریق ایمیل ارسال می‌شود.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

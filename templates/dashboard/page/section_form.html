@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }} — {{ page.title }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="adm-card adm-form" style="max-width:820px">
+    {% for field in form %}
+      <div class="form-field">
+        {% if field.field.widget.input_type != "checkbox" %}
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span style="color:var(--danger)">*</span>{% endif %}</label>
+        {% endif %}
+        {{ field }}
+        {% if field.field.widget.input_type == "checkbox" %}<span style="font-size:13px">{{ field.label }}</span>{% endif %}
+        {% for err in field.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+        {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="adm-form-actions">
+      <button class="btn btn-primary" type="submit">ذخیره بخش</button>
+      <a class="btn btn-ghost" href="{% url 'dashboard:page-detail' page.pk %}">بازگشت</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

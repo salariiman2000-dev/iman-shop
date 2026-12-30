@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}جستجوی تصویری — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:21px;margin:0 0 8px">جستجو با تصویر</h1>
+  <p class="muted" style="margin:0 0 22px;font-size:13.5px">
+    یک عکس از کالای مورد نظر آپلود کنید؛ محصولات با تصویر مشابه به شما نمایش داده می‌شوند.
+    این جستجو بر پایه مقایسه تصویری (هش ادراکی) انجام می‌شود و برای عکس‌هایی با زاویه یا نور بسیار متفاوت، ممکن است نتیجه دقیق نباشد.
+  </p>
+
+  <div style="max-width:640px">
+    <form method="post" enctype="multipart/form-data" id="image-search-form">
+      {% csrf_token %}
+      <label class="dropzone" for="image-input" id="dropzone">
+        <div style="font-size:34px;margin-bottom:8px">🖼️</div>
+        <strong>تصویر را اینجا رها کنید یا کلیک کنید</strong>
+        <div class="muted" style="font-size:12px;margin-top:6px">JPG، PNG یا WebP تا ۸ مگابایت</div>
+        <img id="image-preview" hidden style="max-height:190px;margin:12px auto 0;border-radius:10px" alt="پیش‌نمایش تصویر">
+      </label>
+      <input type="file" id="image-input" name="image" accept="image/*" hidden>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" style="margin-top:14px">جستجوی تصویری</button>
+    </form>
+    {% if error %}<div class="alert alert-error" style="margin-top:14px">{{ error }}</div>{% endif %}
+  </div>
+
+  {% if results %}
+    <h2 style="font-size:17px;margin:30px 0 16px">محصولات مشابه ({{ results|length|fa }} نتیجه)</h2>
+    <div class="grid-products cols-4">
+      {% for item in results %}
+        <div>
+          {% include "_product_card.html" with product=item.product %}
+          <div class="center" style="margin-top:6px"><span class="similarity-badge">شباهت تصویری بالا</span></div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  const input = document.getElementById("image-input");
+  const preview = document.getElementById("image-preview");
+  const dropzone = document.getElementById("dropzone");
+  input.addEventListener("change", () => {
+    if (input.files[0]) {
+      preview.src = URL.createObjectURL(input.files[0]);
+      preview.hidden = false;
+    }
+  });
+  ["dragover", "dragenter"].forEach((ev) =>
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+  ["dragleave", "drop"].forEach((ev) =>
+    dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
+  dropzone.addEventListener("drop", (e) => {
+    if (e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      input.dispatchEvent(new Event("change"));
+    }
+  });
+})();
+</script>
+{% endblock %}

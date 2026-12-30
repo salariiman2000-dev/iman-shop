@@ -1,0 +1,11 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام {{ order.user.get_full_name|default:order.user.email }} عزیز؛</p>
+  <p>وضعیت سفارش <strong>{{ order.number }}</strong> بروزرسانی شد:</p>
+  <p style="font-size:15px;">
+    {{ order.get_status_display }}
+  </p>
+  {% if order.tracking_code %}<p>کد رهگیری پستی: <strong>{{ order.tracking_code }}</strong></p>{% endif %}
+  {% if new_status == "shipped" %}<p style="color:#6b7280;font-size:12px;">سفارش شما به شرکت پست تحویل داده شد و با کد رهگیری قابل پیگیری است.</p>{% endif %}
+  {% if new_status == "canceled" %}<p style="color:#6b7280;font-size:12px;">در صورت پرداخت قبلی، مبلغ سفارش به کیف پول شما بازگردانده شد.</p>{% endif %}
+{% endblock %}

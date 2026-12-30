@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}تیکت {{ ticket.code }} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+    <h1 style="font-size:20px;margin:0">{{ ticket.subject }}</h1>
+    <span class="status-pill status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+    <span class="muted" style="font-size:12.5px;direction:ltr">{{ ticket.code }}</span>
+  </div>
+
+  <div style="max-width:760px;display:flex;flex-direction:column;gap:12px">
+    {% for message in messages %}
+      <div class="chat-bubble {% if message.is_from_staff %}operator{% endif %}" style="max-width:100%;align-self:stretch">
+        <div style="font-size:11.5px;margin-bottom:4px;opacity:.75">
+          {{ message.sender.full_name }}{% if message.is_from_staff %} (پشتیبانی ایمان){% endif %}
+        </div>
+        <div style="white-space:pre-line">{{ message.body }}</div>
+        {% if message.attachment %}
+          <a href="{{ message.attachment.url }}" target="_blank" rel="noopener" style="font-size:12px">📎 پیوست</a>
+        {% endif %}
+        <span class="chat-time">{{ message.created_at|jdatetime }}</span>
+      </div>
+    {% endfor %}
+
+    {% if ticket.status != "closed" %}
+      <form class="card" method="post" enctype="multipart/form-data" style="padding:20px;margin-top:6px">
+        {% csrf_token %}
+        <div class="form-field">
+          <label class="form-label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+          {{ form.body }}
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="{{ form.attachment.id_for_label }}">{{ form.attachment.label }}</label>
+          {{ form.attachment }}
+        </div>
+        <button class="btn btn-primary" type="submit">ارسال پاسخ</button>
+      </form>
+    {% else %}
+      <div class="alert alert-info" style="margin-top:6px">این درخواست بسته شده است.</div>
+      {% if ticket.rating is None %}
+        <form method="post" action="{% url 'support:ticket-rate' ticket.code %}" class="card" style="padding:20px">
+          {% csrf_token %}
+          <strong style="font-size:13.5px">میزان رضایت شما از این درخواست چقدر بود؟</strong>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+            {% for i in "12345" %}
+              <button class="chip-btn" name="rating" value="{{ forloop.counter }}" type="submit">{{ forloop.counter }} ★</button>
+            {% endfor %}
+          </div>
+        </form>
+      {% elif ticket.rating %}
+        <div class="alert alert-success">امتیاز رضایت شما: {{ ticket.rating|fa }} از ۵ — سپاس از بازخوردتان!</div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

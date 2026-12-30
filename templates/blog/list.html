@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}وبلاگ ایمان{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:22px;margin:0 0 20px">وبلاگ ایمان</h1>
+
+  <div class="chip-cloud" style="margin-bottom:22px">
+    <a class="skill-chip" href="/blog/" {% if not current_category %}style="border-color:var(--primary);color:var(--primary)"{% endif %}>همه</a>
+    {% for cat in categories %}
+      <a class="skill-chip" href="{{ cat.get_absolute_url }}" {% if current_category == cat.slug %}style="border-color:var(--primary);color:var(--primary)"{% endif %}>{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if posts.object_list %}
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+      {% for post in posts.object_list %}
+        <article class="product-card post-card">
+          <a class="post-cover" href="{{ post.get_absolute_url }}">
+            {% if post.featured_image %}
+              <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" loading="lazy">
+            {% else %}
+              <img src="/static/img/placeholder.png" alt="{{ post.title }}" loading="lazy" style="object-fit:contain;padding:24px">
+            {% endif %}
+          </a>
+          <div class="pc-body">
+            <div class="post-meta">
+              {% if post.category %}<span>{{ post.category.name }}</span>{% endif %}
+              <span>{{ post.published_at|jdate }}</span>
+              <span>{{ post.view_count|fa }} بازدید</span>
+            </div>
+            <a href="{{ post.get_absolute_url }}"><h2 class="post-title">{{ post.title }}</h2></a>
+            <p class="post-excerpt">{{ post.excerpt|slice:":130" }}…</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    {% include "_pagination.html" with products=posts %}
+  {% else %}
+    <div class="card center" style="padding:46px">هنوز مقاله‌ای منتشر نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

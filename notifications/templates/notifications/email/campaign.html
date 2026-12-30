@@ -1,0 +1,5 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}{{ content|safe }}{% endblock %}
+{% block footer_extra %}
+  <br><a href="{{ site_url }}/newsletter/unsubscribe/{{ subscriber_token }}/" style="color:#8a929b;">لغو اشتراک خبرنامه</a>
+{% endblock %}

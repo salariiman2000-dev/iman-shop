@@ -1,0 +1,42 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}کدهای تخفیف{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">کدهای تخفیف من</h2>
+
+<div class="card" style="padding:22px;margin-bottom:18px">
+  <h3 style="margin:0 0 10px;font-size:15px">استفاده از کارت هدیه</h3>
+  <form method="post" action="{% url 'discounts:redeem-gift-card' %}" style="display:flex;gap:8px;max-width:440px">
+    {% csrf_token %}
+    <input class="form-input" name="code" placeholder="کد کارت هدیه (GIFT-...)" required dir="ltr">
+    <button class="btn btn-outline" type="submit" style="white-space:nowrap">فعال‌سازی</button>
+  </form>
+  <p class="form-help">اعتبار کارت هدیه پس از فعال‌سازی به کیف پول شما منتقل می‌شود.</p>
+</div>
+
+{% if coupons %}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    {% for coupon in coupons %}
+      <div class="card" style="padding:18px 22px;border-inline-start:4px solid {% if coupon.is_usable %}var(--primary){% else %}var(--border){% endif %}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:16px;letter-spacing:1px" class="{% if not coupon.is_usable %}muted{% endif %}">{{ coupon.code }}</strong>
+          {% if coupon.is_usable %}
+            <span class="badge badge-new">قابل استفاده</span>
+          {% elif coupon.used_at %}
+            <span class="badge badge-out">استفاده‌شده</span>
+          {% else %}
+            <span class="badge badge-out">منقضی‌شده</span>
+          {% endif %}
+        </div>
+        <div style="margin-top:8px;font-size:14px;font-weight:600">{{ coupon.title }}</div>
+        <div class="muted" style="font-size:12px">
+          {% if coupon.min_order_amount %}حداقل خرید: {{ coupon.min_order_amount|price }} تومان{% endif %}
+          {% if coupon.valid_until %} · مهلت: {{ coupon.valid_until|jdate }}{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card center" style="padding:36px">هنوز کد تخفیف اختصاصی ندارید. با اولین خرید، هدیه خوش‌آمدگویی دریافت می‌کنید 🎁</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}علاقه‌مندی‌ها{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">لیست علاقه‌مندی‌ها</h2>
+{% if items %}
+  <div class="grid-products cols-4">
+    {% for item in items %}{% with product=item.product in_wishlist=1 %}{% include "_product_card.html" %}{% endwith %}{% endfor %}
+  </div>
+{% else %}
+  <div class="card center" style="padding:44px">لیست علاقه‌مندی‌های شما خالی است. <a href="{% url 'products:shop' %}"><strong>شروع خرید</strong></a></div>
+{% endif %}
+{% endblock %}

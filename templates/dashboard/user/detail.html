@@ -1,0 +1,85 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}کاربر {{ target_user.email }}{% endblock %}
+{% block page_title %}کاربر: {{ target_user.get_full_name|default:target_user.email }}{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start">
+  <div>
+    <div class="adm-card adm-form" style="max-width:none">
+      <h3 style="margin:0 0 14px;font-size:15px">اطلاعات کاربر</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="adm-form-grid">
+          {% for field in form %}
+            <div class="form-field">
+              {% if field.field.widget.input_type != "checkbox" %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {% endif %}
+              {{ field }}
+              {% if field.field.widget.input_type == "checkbox" %}<span style="font-size:12.5px">{{ field.label }}</span>{% endif %}
+              {% for err in field.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="adm-form-actions">
+          <button class="btn btn-primary" type="submit">ذخیره</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="adm-card" style="padding:20px;margin-top:16px">
+      <h3 style="margin:0 0 10px;font-size:15px">سفارش‌های اخیر</h3>
+      <table class="data-table">
+        <thead><tr><th>شماره</th><th>وضعیت</th><th>مبلغ</th><th>تاریخ</th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a href="{% url 'dashboard:order-detail' order.pk %}" style="direction:ltr">{{ order.number }}</a></td>
+              <td><span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span></td>
+              <td>{{ order.total|price }}</td>
+              <td>{{ order.created_at|jdate }}</td>
+            </tr>
+          {% empty %}<tr><td colspan="4" class="center muted" style="padding:20px">سفارشی ندارد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="adm-card" style="padding:20px;margin-bottom:14px">
+      <h3 style="margin:0 0 12px;font-size:15px">کیف پول</h3>
+      <p style="margin:0 0 10px;font-size:13px">موجودی: <strong>{{ target_user.wallet_account.balance|price }}</strong> تومان</p>
+      <form method="post" action="{% url 'dashboard:user-wallet' target_user.pk %}">
+        {% csrf_token %}
+        <div class="form-field">
+          <input class="adm-input" name="amount" type="number" min="1000" placeholder="مبلغ (تومان)" required dir="ltr">
+        </div>
+        <div class="form-field">
+          <select class="adm-input" name="kind"><option value="credit">افزایش اعتبار</option><option value="debit">کاهش اعتبار</option></select>
+        </div>
+        <div class="form-field">
+          <input class="adm-input" name="description" placeholder="شرح عملیات">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">اعمال</button>
+      </form>
+    </div>
+
+    <div class="adm-card" style="padding:20px;margin-bottom:14px">
+      <h3 style="margin:0 0 10px;font-size:15px">اقدام‌های سریع</h3>
+      {% if not target_user.email_verified %}
+        <form method="post" action="{% url 'dashboard:user-verify' target_user.pk %}" style="margin-bottom:8px">
+          {% csrf_token %}
+          <button class="btn btn-outline btn-block btn-sm" type="submit">تأیید دستی ایمیل</button>
+        </form>
+      {% else %}
+        <p class="muted" style="font-size:12.5px">ایمیل تأییدشده ✓</p>
+      {% endif %}
+      {% if deletion_request %}
+        <div class="alert alert-warning" style="font-size:12.5px">درخواست حذف حساب ({{ deletion_request.get_status_display }}) —
+          از <a href="{% url 'dashboard:deletion-requests' %}">صفحه درخواست‌ها</a> اقدام کنید.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}برندها — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="font-size:22px;margin:0 0 20px">برندها</h1>
+  {% if brands %}
+    <div class="category-tiles">
+      {% for brand in brands %}
+        <a class="category-tile" href="{{ brand.get_absolute_url }}">
+          {% if brand.logo %}
+            <img src="{{ brand.logo.url }}" alt="لوگوی {{ brand.name }}" loading="lazy">
+          {% endif %}
+          <span>{{ brand.name }}</span>
+          <div class="muted" style="font-size:11px">{{ brand.products_count|fa }} محصول</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card center" style="padding:46px">هنوز برندی ثبت نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

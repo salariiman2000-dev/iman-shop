@@ -1,0 +1,111 @@
+/* پنل مدیریت ایمان — مکمل شیوه‌نامه اصلی */
+
+.adm-body { background: #f2f4f5; }
+.adm-layout { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+
+/* --- سایدبار --- */
+.adm-sidebar {
+  background: #142a25; color: #b9c9c3; overflow-y: auto;
+  position: sticky; top: 0; height: 100vh; padding-bottom: 30px;
+}
+.adm-brand {
+  display: flex; flex-direction: column; gap: 2px; padding: 20px 22px 16px;
+  border-bottom: 1px solid #243d36; margin-bottom: 10px;
+}
+.adm-brand .logo-mark { font-size: 22px; color: #fff; }
+.adm-brand small { color: #8fa8a0; font-size: 11px; letter-spacing: 2px; }
+
+.adm-nav { display: flex; flex-direction: column; padding: 0 10px; gap: 1px; }
+.adm-nav a {
+  display: block; color: #b9c9c3; padding: 8px 12px; font-size: 13px;
+  border-radius: 8px;
+}
+.adm-nav a:hover { background: #1d3a33; color: #fff; }
+.adm-nav a.active { background: var(--primary); color: #fff; font-weight: 600; }
+.adm-nav-title {
+  font-size: 10.5px; color: #6f8a82; letter-spacing: 1px;
+  margin: 16px 14px 6px; border-bottom: 1px solid #243d36; padding-bottom: 4px;
+}
+
+/* --- بدنه --- */
+.adm-main { display: flex; flex-direction: column; min-width: 0; }
+.adm-topbar {
+  display: flex; align-items: center; gap: 14px; padding: 14px 26px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.adm-page-title { font-size: 17px; margin: 0; flex: 1; }
+.adm-topbar-actions { display: flex; align-items: center; gap: 10px; }
+.adm-content { padding: 26px; }
+.adm-flashes { padding: 14px 26px 0; }
+
+#adm-menu-toggle { display: none; }
+
+/* --- کارت‌ها --- */
+.adm-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.adm-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+.adm-stat {
+  padding: 18px 20px; border-radius: var(--radius); background: var(--surface);
+  border: 1px solid var(--border);
+}
+.adm-stat .value { font-size: 22px; font-weight: 700; color: var(--primary); }
+.adm-stat .label { font-size: 12.5px; color: var(--muted); }
+
+/* --- فرم‌های پنل --- */
+.adm-form { max-width: 760px; padding: 24px; }
+.adm-input {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 9px 12px; font-size: 13.5px; background: var(--surface);
+}
+.adm-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(13,107,87,.12); }
+.adm-textarea { min-height: 120px; resize: vertical; }
+.adm-select-multi { min-height: 110px; }
+.adm-checkbox { width: 16px; height: 16px; accent-color: var(--primary); }
+.adm-form-actions { display: flex; gap: 10px; margin-top: 18px; }
+.adm-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+
+/* --- جدول لیست --- */
+.adm-table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+.adm-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.adm-toolbar form { display: flex; gap: 8px; flex: 1; max-width: 420px; }
+.adm-toolbar select { border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; background: var(--surface); }
+.adm-count { margin-inline-start: auto; font-size: 12.5px; color: var(--muted); }
+.adm-actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+.adm-export { display: flex; gap: 6px; }
+.adm-help { background: var(--primary-tint); color: var(--primary); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; margin-bottom: 16px; }
+
+/* --- چت اپراتور --- */
+.adm-chat-layout { display: grid; grid-template-columns: 300px 1fr; gap: 18px; height: 600px; }
+.adm-chat-sessions { overflow-y: auto; }
+.adm-session-item {
+  padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer;
+  display: flex; align-items: center; gap: 8px; font-size: 13px;
+}
+.adm-session-item:hover, .adm-session-item.active { background: var(--primary-tint); }
+.adm-session-item .unread-badge {
+  background: var(--danger); color: #fff; font-size: 10.5px;
+  border-radius: 999px; padding: 1px 8px; margin-inline-start: auto;
+}
+
+/* --- چک‌باکس مجوزها --- */
+.perm-group { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+.perm-group h4 { margin: 0 0 8px; font-size: 13px; color: var(--primary); }
+.perm-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.perm-list label { font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+
+@media (max-width: 992px) {
+  .adm-layout { grid-template-columns: 1fr; }
+  .adm-sidebar {
+    position: fixed; inset-block: 0; right: -260px; width: 250px; z-index: 100;
+    transition: right .25s ease;
+  }
+  .adm-sidebar.open { right: 0; }
+  #adm-menu-toggle { display: grid; }
+  .adm-stat-grid { grid-template-columns: 1fr 1fr; }
+  .adm-form-grid { grid-template-columns: 1fr; }
+  .adm-chat-layout { grid-template-columns: 1fr; height: auto; }
+  .perm-list { grid-template-columns: 1fr 1fr; }
+}

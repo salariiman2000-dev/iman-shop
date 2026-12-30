@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}پشتیبانی — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <div class="card" style="padding:34px;margin-bottom:22px;background:linear-gradient(135deg,var(--primary-tint),#fff)">
+    <h1 style="margin:0 0 8px;font-size:24px">مرکز پشتیبانی ایمان</h1>
+    <p class="muted" style="margin:0 0 18px">هر سوالی دارید بپرسید؛ تیم ما در سریع‌ترین زمان پاسخ می‌دهد. همه اطلاع‌رسانی‌ها از طریق ایمیل انجام می‌شود.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="{% url 'support:ticket-create' %}">ثبت درخواست جدید</a>
+      <a class="btn btn-outline" href="{% url 'support:ticket-list' %}">درخواست‌های من</a>
+      <a class="btn btn-accent" href="{% url 'chat:page' %}">
+        گفتگوی آنلاین
+        {% if operators_online %}<span class="badge badge-new">{{ operators_online|fa }} اپراتور آنلاین</span>{% else %}(آفلاین){% endif %}
+      </a>
+    </div>
+  </div>
+
+  <div class="features-strip">
+    <div class="feature-card">
+      <div class="feature-icon">🎫</div>
+      <div><strong>سیستم تیکتینگ</strong><div class="muted" style="font-size:12.5px">ثبت درخواست با دسته، اولویت و پیوست</div></div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <div><strong>چت آنلاین</strong><div class="muted" style="font-size:12.5px">گفتگوی زنده با اپراتور در ساعات کاری</div></div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <div><strong>پیگیری سفارش</strong><div class="muted" style="font-size:12.5px">با شماره سفارش و ایمیل، بدون ورود</div></div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✉️</div>
+      <div><strong>پاسخ ایمیلی</strong><div class="muted" style="font-size:12.5px">همه اطلاع‌رسانی‌ها فقط از طریق ایمیل</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:26px">
+    <h3 style="margin:0 0 12px;font-size:16px">سؤالات پرتکرار</h3>
+    <div class="rich-content">
+      <p><strong>چطور سفارشم را پیگیری کنم؟</strong><br>از صفحه <a href="{% url 'tracking:track' %}">پیگیری سفارش</a> با شماره سفارش و ایمیل، وضعیت لحظه‌ای را ببینید.</p>
+      <p><strong>شرایط لغو سفارش چیست؟</strong><br>تا پیش از ارسال، از پنل کاربری قابل لغو است؛ مبلغ پرداختی به کیف پول شما بازمی‌گردد.</p>
+      <p><strong>چطور کارت هدیه استفاده کنم؟</strong><br>از بخش «کدهای تخفیف» در پنل کاربری، کد کارت هدیه را وارد کنید تا اعتبارش به کیف پولتان منتقل شود.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

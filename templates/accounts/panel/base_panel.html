@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}{% block panel_title %}پنل کاربری{% endblock %} — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="panel-layout">
+    <aside class="panel-menu">
+      <div class="panel-user">
+        <div class="avatar">{% if user.first_name %}{{ user.first_name|slice:":1" }}{% else %}{{ user.email|slice:":1"|upper }}{% endif %}</div>
+        <strong style="font-size:14px">{{ user.get_full_name|default:user.email }}</strong>
+        <div class="muted" style="font-size:11.5px;direction:ltr">{{ user.email }}</div>
+      </div>
+      <ul class="panel-nav">
+        <li><a href="{% url 'panel:panel' %}" class="{% if panel_active == 'home' %}active{% endif %}">🏠 داشبورد</a></li>
+        <li><a href="{% url 'panel:panel-profile' %}" class="{% if panel_active == 'profile' %}active{% endif %}">👤 اطلاعات شخصی</a></li>
+        <li><a href="{% url 'orderspanel:panel-orders' %}" class="{% if panel_active == 'orders' %}active{% endif %}">📦 سفارش‌های من</a></li>
+        <li><a href="{% url 'panel:panel-addresses' %}" class="{% if panel_active == 'addresses' %}active{% endif %}">📍 آدرس‌ها</a></li>
+        <li><a href="{% url 'wallet:panel-wallet' %}" class="{% if panel_active == 'wallet' %}active{% endif %}">👛 کیف پول</a></li>
+        <li><a href="{% url 'loyalty:panel-loyalty' %}" class="{% if panel_active == 'loyalty' %}active{% endif %}">⭐ امتیاز و وفاداری</a></li>
+        <li><a href="{% url 'discounts:panel-coupons' %}" class="{% if panel_active == 'coupons' %}active{% endif %}">🎟 کدهای تخفیف</a></li>
+        <li><a href="{% url 'panel:panel-wishlist' %}" class="{% if panel_active == 'wishlist' %}active{% endif %}">❤️ علاقه‌مندی‌ها</a></li>
+        <li><a href="{% url 'panel:panel-recent' %}" class="{% if panel_active == 'recent' %}active{% endif %}">👀 بازدیدهای اخیر</a></li>
+        <li><a href="{% url 'support:ticket-list' %}" class="{% if panel_active == 'tickets' %}active{% endif %}">🎫 درخواست‌های پشتیبانی</a></li>
+        <li><a href="{% url 'panel:panel-sessions' %}" class="{% if panel_active == 'sessions' %}active{% endif %}">📱 دستگاه‌های متصل</a></li>
+        <div class="sep"></div>
+        <li><a href="{% url 'panel:panel-export' %}">⬇️ دریافت خروجی اطلاعات</a></li>
+        <li><a href="{% url 'panel:panel-delete' %}" style="color:var(--danger)">🗑 حذف حساب</a></li>
+        <div class="sep"></div>
+        <li>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" style="color:var(--danger)">🚪 خروج از حساب</button>
+          </form>
+        </li>
+      </ul>
+    </aside>
+    <div class="panel-content">{% block panel_content %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

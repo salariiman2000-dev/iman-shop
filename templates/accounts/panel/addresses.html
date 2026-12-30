@@ -1,0 +1,35 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}آدرس‌های من{% endblock %}
+{% block panel_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+  <h2 style="margin:0;font-size:19px">آدرس‌های من</h2>
+  <a class="btn btn-primary btn-sm" href="{% url 'panel:panel-address-add' %}">+ آدرس جدید</a>
+</div>
+{% if addresses %}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    {% for address in addresses %}
+      <div class="card" style="padding:20px">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <strong>{{ address.title }}</strong>
+          {% if address.is_default %}<span class="badge badge-new">پیش‌فرض</span>{% endif %}
+        </div>
+        <p class="muted" style="font-size:13px;margin:8px 0 14px">
+          {{ address.receiver_name }} — {{ address.phone|fa }}<br>
+          {{ address.province }}، {{ address.city }}، {{ address.line }}<br>
+          کد پستی: {{ address.postal_code|fa }}
+        </p>
+        <div style="display:flex;gap:8px">
+          <a class="btn btn-ghost btn-sm" href="{% url 'panel:panel-address-edit' address.pk %}">ویرایش</a>
+          <form method="post" action="{% url 'panel:panel-address-delete' address.pk %}" onsubmit="return confirm('این آدرس حذف شود؟')">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card center" style="padding:40px">هنوز آدرسی ثبت نکرده‌اید. <a href="{% url 'panel:panel-address-add' %}"><strong>افزودن اولین آدرس</strong></a></div>
+{% endif %}
+{% endblock %}

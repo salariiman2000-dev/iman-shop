@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}برنامه‌نویس سایت — {{ site.site_name }}{% endblock %}
+{% block meta_description %}معرفی ایمان سالاری، توسعه‌دهنده فول‌استک فروشگاه اینترنتی ایمان{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px">
+  {% include "_breadcrumbs.html" %}
+
+  <section class="dev-hero" style="margin-bottom:30px">
+    <div class="dev-avatar">ای</div>
+    <h1 class="dev-name" style="margin:0">ایمان سالاری</h1>
+    <div class="dev-role">Iman Salari</div>
+    <p class="dev-role" style="font-size:14.5px;margin:10px 0 0;color:#e7f0ec">
+      Full-Stack Web Developer with Backend Focus
+    </p>
+    <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap">
+      <a class="btn btn-accent" href="https://www.instagram.com/iman_programmer?fqnt=ZnoyZGQwNG8wcnBj" target="_blank" rel="noopener">اینستاگرام</a>
+      <a class="btn btn-outline" style="border-color:#fff;color:#fff" href="https://t.me/iman_programmer" target="_blank" rel="noopener">تلگرام</a>
+    </div>
+  </section>
+
+  <div class="card" style="padding:30px;margin-bottom:22px">
+    <h2 class="section-title" style="margin-bottom:16px">درباره من</h2>
+    <div class="rich-content">
+      <p>
+        من <strong>ایمان سالاری</strong> هستم؛ توسعه‌دهنده فول‌استک با تمرکز بر بک‌اند.
+        کل این فروشگاه — از طراحی دیتابیس و معماری بک‌اند تا رابط کاربری فارسی و راست‌چین —
+        با استانداردهای مهندسی نرم‌افزار توسعه یافته است: کد تمیز، معماری ماژولار، امنیت چندلایه
+        و تست‌های خودکار.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="padding:30px;margin-bottom:22px">
+    <h2 class="section-title" style="margin-bottom:18px">تخصص‌ها</h2>
+    <div class="chip-cloud">
+      <span class="skill-chip">Python</span>
+      <span class="skill-chip">Django</span>
+      <span class="skill-chip">Django REST Framework</span>
+      <span class="skill-chip">HTML</span>
+      <span class="skill-chip">CSS</span>
+      <span class="skill-chip">JavaScript</span>
+      <span class="skill-chip">SQL</span>
+      <span class="skill-chip">PostgreSQL</span>
+      <span class="skill-chip">Git</span>
+      <span class="skill-chip">GitHub</span>
+    </div>
+  </div>
+
+  <div class="card" style="padding:30px;margin-bottom:22px">
+    <h2 class="section-title" style="margin-bottom:18px">تخصص‌های تکمیلی</h2>
+    <div class="chip-cloud">
+      <span class="skill-chip ai">هوش مصنوعی (Artificial Intelligence)</span>
+      <span class="skill-chip ai">مهندسی پرامپت (Prompt Engineering)</span>
+      <span class="skill-chip ai">کار با ابزارهای هوش مصنوعی مانند ChatGPT و Claude</span>
+    </div>
+  </div>
+
+  <div class="cta-band">
+    <h2>پروژه‌ای در ذهن دارید؟</h2>
+    <p>برای سفارش طراحی سایت، فروشگاه اینترنتی یا مشاوره فنی در ارتباط باشید.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-accent" href="https://www.instagram.com/iman_programmer?fqnt=ZnoyZGQwNG8wcnBj" target="_blank" rel="noopener">دریافت مشاوره در اینستاگرام</a>
+      <a class="btn btn-outline" style="border-color:#fff;color:#fff" href="https://t.me/iman_programmer" target="_blank" rel="noopener">گفتگو در تلگرام</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+"""میدل‌ورهای پروژه."""
+from django.utils import timezone
+
+
+class LastActivityMiddleware:
+    """به‌روزرسانی فعالیت آخرین نشست کاربر (برای مدیریت دستگاه‌ها).
+
+    برای پرهیز از بار اضافی روی دیتابیس، حداکثر یک‌بار در دقیقه به‌روز می‌شود.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.session.session_key:
+            try:
+                from accounts.models import UserSession
+
+                threshold = timezone.now() - timezone.timedelta(minutes=1)
+                UserSession.objects.filter(
+                    session_key=request.session.session_key,
+                    last_activity__lt=threshold,
+                ).update(last_activity=timezone.now())
+            except Exception:
+                pass
+        return self.get_response(request)

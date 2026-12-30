@@ -1,0 +1,10 @@
+{% load persian %}
+{% if banners %}
+  <div class="banner-row">
+    {% for banner in banners %}
+      <a class="banner-tile" href="{{ banner.url|default:'#' }}">
+        <img src="{{ banner.image.url }}" alt="{{ banner.alt|default:banner.title }}" loading="lazy">
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}

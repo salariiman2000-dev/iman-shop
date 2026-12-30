@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}پیگیری سفارش — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="مسیر صفحه">
+    <a href="/">خانه</a><span class="sep">/</span><span class="current">پیگیری سفارش</span>
+  </nav>
+  <h1 style="font-size:22px;margin:0 0 20px">پیگیری سفارش</h1>
+
+  <div class="card auth-card" style="max-width:560px">
+    <form method="get" class="js-track-form">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label" for="track-number">شماره سفارش</label>
+          <input class="form-input" id="track-number" name="number" value="{{ number }}" placeholder="IM-..." required dir="ltr">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="track-email">ایمیل ثبت‌کننده</label>
+          <input class="form-input" id="track-email" name="email" value="{{ email }}" placeholder="example@mail.com" type="email" required dir="ltr">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">پیگیری</button>
+    </form>
+  </div>
+
+  {% if not_found %}
+    <div class="alert alert-error">سفارشی با این شماره و ایمیل پیدا نشد.</div>
+  {% endif %}
+
+  {% if order %}
+    <div class="card" style="padding:26px;margin-top:18px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+        <strong style="font-size:16px">سفارش {{ order.number }}</strong>
+        <span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span>
+      </div>
+      <div class="timeline">
+        {% for event in order.status_history.all %}
+          <div class="timeline-item {% if forloop.last %}current{% else %}done{% endif %}">
+            <div class="timeline-title">
+              {% if event.to_status == "pending_payment" %}در انتظار پرداخت
+              {% elif event.to_status == "paid" %}پرداخت‌شده
+              {% elif event.to_status == "processing" %}در حال آماده‌سازی
+              {% elif event.to_status == "shipped" %}ارسال‌شده
+              {% elif event.to_status == "delivered" %}تحویل‌شده
+              {% elif event.to_status == "canceled" %}لغوشده
+              {% elif event.to_status == "refunded" %}مرجوع‌شده{% endif %}
+            </div>
+            {% if event.note %}<div class="timeline-note">{{ event.note }}</div>{% endif %}
+            <div class="timeline-date">{{ event.created_at|jdatetime }}</div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="muted" style="font-size:12.5px">برای مشاهده جزئیات کامل، از <a href="/accounts/login/">پنل کاربری</a> وارد شوید.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

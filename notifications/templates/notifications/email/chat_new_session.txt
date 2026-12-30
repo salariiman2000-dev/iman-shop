@@ -1,0 +1,6 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}
+گفتگوی آنلاین جدید از سوی {{ session.user.get_full_name|default:session.user.email }} آغاز شد.
+
+کنسول چت: {{ site_url }}/manage/chat/
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}بازبینی پرسش{% endblock %}
+{% block page_title %}بازبینی پرسش{% endblock %}
+{% block content %}
+<div class="adm-card" style="padding:24px;max-width:760px">
+  <p><strong>{{ question.product.name }}</strong> — <a href="{{ question.product.get_absolute_url }}" target="_blank">مشاهده ↗</a></p>
+  <div class="qa-question"><span class="badge badge-new">پرسش</span> {{ question.body }}</div>
+  <p class="muted" style="font-size:12px">{{ question.user.get_full_name|default:question.user.email }} — {{ question.created_at|jdatetime }} — وضعیت: {{ question.get_status_display }}</p>
+
+  <h4 style="margin:18px 0 10px">پاسخ‌ها</h4>
+  {% for answer in question.answers.all %}
+    <div class="qa-answer" style="margin-bottom:10px">
+      <strong>{{ answer.user.full_name }}</strong>: {{ answer.body }}
+      {% if answer.is_official %}<span class="badge badge-new">رسمی</span>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">پاسخی ثبت نشده است.</p>
+  {% endfor %}
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+    <form method="post"><input type="hidden" name="action" value="approve">{% csrf_token %}
+      <button class="btn btn-primary" type="submit">✓ تأیید پرسش</button></form>
+    <form method="post"><input type="hidden" name="action" value="reject">{% csrf_token %}
+      <button class="btn btn-danger" type="submit">✗ رد پرسش</button></form>
+    <form method="post" style="display:flex;gap:8px;flex:1;max-width:420px">
+      <input type="hidden" name="action" value="answer">{% csrf_token %}
+      <input class="adm-input" name="body" placeholder="پاسخ رسمی فروشگاه" required>
+      <button class="btn btn-outline" type="submit">ارسال پاسخ</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

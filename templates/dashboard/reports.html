@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}گزارش‌های مالی{% endblock %}
+{% block page_title %}گزارش‌های مالی{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <form method="get" style="max-width:420px">
+    <select name="days" class="adm-input" onchange="this.form.submit()">
+      <option value="7" {% if days == 7 %}selected{% endif %}>۷ روز اخیر</option>
+      <option value="30" {% if days == 30 %}selected{% endif %}>۳۰ روز اخیر</option>
+      <option value="90" {% if days == 90 %}selected{% endif %}>۹۰ روز اخیر</option>
+      <option value="365" {% if days == 365 %}selected{% endif %}>یک سال اخیر</option>
+    </select>
+  </form>
+  <div class="adm-export">
+    <a class="btn btn-ghost btn-sm" href="?days={{ days }}&export=csv">CSV</a>
+    <a class="btn btn-ghost btn-sm" href="?days={{ days }}&export=xlsx">Excel</a>
+    <a class="btn btn-ghost btn-sm" href="?days={{ days }}&export=pdf">PDF</a>
+  </div>
+</div>
+
+<div class="adm-stat-grid">
+  <div class="adm-stat"><div class="value">{{ profit.revenue|price }}</div><div class="label">درآمد (تومان)</div></div>
+  <div class="adm-stat"><div class="value">{{ profit.cogs|price }}</div><div class="label">بهای تمام‌شده کالا</div></div>
+  <div class="adm-stat"><div class="value">{{ profit.expenses|price }}</div><div class="label">هزینه‌های ثبت‌شده</div></div>
+  <div class="adm-stat"><div class="value" style="color:{% if profit.profit >= 0 %}var(--success){% else %}var(--danger){% endif %}">{{ profit.profit|price }}</div><div class="label">سود خالص</div></div>
+</div>
+
+<div class="adm-card" style="padding:20px;margin-bottom:20px">
+  <div class="section-head" style="margin-bottom:10px">
+    <h3 style="margin:0;font-size:15px">روند فروش</h3>
+    <span class="muted" style="font-size:12px">{{ profit.orders_count|fa }} سفارش در بازه انتخابی</span>
+  </div>
+  <canvas id="finance-chart" height="110"></canvas>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px">
+  <div class="adm-card" style="padding:20px">
+    <h3 style="margin:0 0 12px;font-size:15px">وضعیت پرداخت‌ها</h3>
+    <table class="data-table">
+      <tr><td>پرداخت موفق</td><td>{{ payment_report.success|fa }}</td></tr>
+      <tr><td>در انتظار</td><td>{{ payment_report.pending|fa }}</td></tr>
+      <tr><td>ناموفق</td><td>{{ payment_report.failed|fa }}</td></tr>
+      <tr><td>لغوشده</td><td>{{ payment_report.canceled|fa }}</td></tr>
+      <tr><td><strong>مجموع پرداخت موفق</strong></td><td><strong>{{ payment_report.total_success_amount|price }} تومان</strong></td></tr>
+    </table>
+  </div>
+  <div class="adm-card" style="padding:20px">
+    <h3 style="margin:0 0 12px;font-size:15px">وضعیت سفارش‌ها</h3>
+    <table class="data-table">
+      {% for status, data in orders_report.items %}
+        <tr><td>{{ data.label }}</td><td>{{ data.count|fa }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+  <div class="adm-card" style="padding:20px">
+    <h3 style="margin:0 0 12px;font-size:15px">پرفروش‌ترین‌ها</h3>
+    <table class="data-table">
+      <thead><tr><th>محصول</th><th>تعداد</th><th>درآمد</th></tr></thead>
+      <tbody>
+        {% for item in bestsellers %}<tr><td>{{ item.name }}</td><td>{{ item.qty|fa }}</td><td>{{ item.revenue|price }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="adm-card" style="padding:20px">
+    <h3 style="margin:0 0 12px;font-size:15px">کم‌موجودی‌ها</h3>
+    <table class="data-table">
+      {% for item in low_stock %}<tr><td>{{ item.name }}</td><td><span class="badge badge-out">{{ item.stock|fa }}</span></td></tr>{% empty %}<tr><td class="muted">موردی نیست.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  window.FINANCE_CHART_URL = "/manage/reports/chart/?days={{ days }}";
+</script>
+<script src="/static/js/charts.js" defer></script>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}{{ product.meta_title|default:product.name }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_description }}{% endblock %}
+{% block seo_extra %}
+  <link rel="canonical" href="{{ site_url }}{{ product.get_absolute_url }}">
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ product.name }}">
+  <meta property="og:description" content="{{ product.meta_description|default:product.short_description }}">
+  {% if product.primary_image %}
+    <meta property="og:image" content="{{ site_url }}{{ product.primary_image.image.url }}">
+  {% endif %}
+  {% if product.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "{{ product.name }}",
+    "description": "{{ product.meta_description|default:product.short_description }}",
+    "category": "{{ product.category.name }}",
+    {% if product.brand %}"brand": {"@type": "Brand", "name": "{{ product.brand.name }}"},{% endif %}
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "IRT",
+      "price": "{{ product.effective_price }}",
+      "availability": "{% if product.in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+      "url": "{{ site_url }}{{ product.get_absolute_url }}"
+    }
+    {% if product.rating_count %}
+    ,"aggregateRating": {"@type": "AggregateRating", "ratingValue": "{{ product.rating_avg }}", "reviewCount": "{{ product.rating_count }}"}
+    {% endif %}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "خانه", "item": "{{ site_url }}/"},
+      {"@type": "ListItem", "position": 2, "name": "{{ product.category.name }}", "item": "{{ site_url }}{{ product.category.get_absolute_url }}"},
+      {"@type": "ListItem", "position": 3, "name": "{{ product.name }}"}
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" with breadcrumbs=product.breadcrumbs %}
+
+  <div class="product-layout">
+    <!-- گالری -->
+    <div class="gallery">
+      <div class="gallery-main" id="gallery-main">
+        {% with image=product.primary_image %}
+          {% if image %}
+            <img id="main-image" src="{{ image.image.url }}" alt="{{ image.alt|default:product.name }}"
+                 data-full="{{ image.image.url }}" width="420" height="420">
+          {% else %}
+            <img id="main-image" src="/static/img/placeholder.png" alt="{{ product.name }}">
+          {% endif %}
+        {% endwith %}
+        <div class="zoom-lens" id="zoom-lens" aria-hidden="true"></div>
+        <span class="gallery-zoom-hint">برای بزرگ‌نمایی، نشانگر را روی تصویر ببرید</span>
+      </div>
+      {% if product.images.all|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for img in product.images.all %}
+            <button class="gallery-thumb {% if forloop.first %}active{% endif %}" data-src="{{ img.image.url }}" aria-label="تصویر {{ forloop.counter }}">
+              <img src="{% if img.thumbnail %}{{ img.thumbnail.url }}{% else %}{{ img.image.url }}{% endif %}" alt="{{ img.alt }}" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- اطلاعات -->
+    <div>
+      <h1 class="product-title">{{ product.name }}</h1>
+      <div class="product-meta">
+        {% if product.brand %}
+          <span>برند: <a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a></span>
+        {% endif %}
+        {% if product.rating_count %}
+          <span class="stars">★</span>
+          <span>{{ product.rating_avg|fa }} از ۵ ({{ product.rating_count|fa }} نظر)</span>
+        {% else %}
+          <span>اولین نظر را شما ثبت کنید</span>
+        {% endif %}
+        <span>بازدید: {{ product.view_count|fa }}</span>
+        {% for tag in product.tags.all %}
+          <a class="skill-chip" style="font-size:11px;padding:2px 10px" href="/shop/?q={{ tag.name|urlencode }}">{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+
+      {% if product.short_description %}
+        <p class="muted" style="font-size:13.5px">{{ product.short_description }}</p>
+      {% endif %}
+
+      {% if product.kind == "variable" and product.variants.all %}
+        {{ variants_json|json_script:"variants-data" }}
+        {{ variant_axes_json|json_script:"variant-axes-data" }}
+        <div id="variant-selector" aria-label="انتخاب تنوع محصول"></div>
+      {% endif %}
+
+      <div class="product-buybox">
+        <div class="buybox-row" style="margin-top:0">
+          <div>
+            {% if product.kind == "simple" and product.discount_price %}
+              <div class="price-old">{{ product.price|price }} تومان</div>
+              <span class="badge badge-discount">{{ product.discount_percent|percent_fa }} تخفیف</span>
+            {% endif %}
+            <div class="price-current" id="product-price" data-price="{{ product.effective_price }}">
+              {{ product.effective_price|price }} <small>تومان</small>
+            </div>
+            <div class="muted" style="font-size:12px" id="product-stock"></div>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" data-step="-1" aria-label="کاهش">−</button>
+            <input id="quantity-input" value="1" inputmode="numeric" min="1" aria-label="تعداد">
+            <button type="button" data-step="1" aria-label="افزایش">+</button>
+          </div>
+        </div>
+
+        <form onsubmit="return false">
+          <input type="hidden" name="variant_id" id="variant-id-input" value="">
+          <div class="buybox-row" style="gap:10px">
+            <button class="btn btn-primary btn-lg js-add-to-cart" style="flex:1"
+                    id="add-to-cart-btn"
+                    data-product-id="{{ product.pk }}"
+                    {% if not product.in_stock %}disabled{% endif %}>
+              {% if product.in_stock %}افزودن به سبد خرید{% else %}ناموجود{% endif %}
+            </button>
+            <button class="btn btn-outline btn-lg js-wishlist {% if in_wishlist %}added{% endif %}"
+                    data-guest="{% if not user.is_authenticated %}1{% else %}0{% endif %}"
+                    data-url="{% url 'panel:wishlist-toggle' product.pk %}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="{% if in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20.5c-6-4.3-9-7.7-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.3-3 6.7-9 11Z"/></svg>
+              <span>{% if in_wishlist %}در علاقه‌مندی‌ها{% else %}علاقه‌مندی{% endif %}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- تب‌ها -->
+  <div class="product-tabs">
+    <div class="tabs-nav" role="tablist">
+      <button class="tab-link active" role="tab" data-tab="desc">توضیحات</button>
+      {% if specs %}<button class="tab-link" role="tab" data-tab="specs">مشخصات</button>{% endif %}
+      <button class="tab-link" role="tab" data-tab="reviews">نظرات ({{ product.rating_count|fa }})</button>
+      <button class="tab-link" role="tab" data-tab="qa">پرسش و پاسخ</button>
+    </div>
+
+    <div class="tab-panel" data-panel="desc">
+      <div class="rich-content">{{ product.description|linebreaks }}</div>
+    </div>
+
+    {% if specs %}
+      <div class="tab-panel" hidden data-panel="specs">
+        <table class="spec-table">
+          {% for item in specs %}
+            <tr><th>{{ item.title }}</th><td>{{ item.value }}{% if item.unit %} {{ item.unit }}{% endif %}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% endif %}
+
+    <div class="tab-panel" hidden data-panel="reviews" id="reviews">
+      {% if product.rating_count %}
+        <div style="display:flex;gap:34px;align-items:center;flex-wrap:wrap;margin-bottom:22px">
+          <div class="center">
+            <div style="font-size:38px;font-weight:700;color:var(--primary)">{{ product.rating_avg|fa }}</div>
+            <div class="stars">★★★★★</div>
+            <div class="muted" style="font-size:12px">از {{ product.rating_count|fa }} نظر</div>
+          </div>
+          <div class="rating-bars">
+            {% for row in rating_distribution %}
+              <div class="rating-bar-row">
+                <span style="width:38px">{{ row.stars|fa }} ★</span>
+                <div class="rating-bar"><i style="width: {{ row.percent }}%"></i></div>
+                <span style="width:34px;text-align:left">{{ row.count|fa }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% for review in reviews %}
+        <article class="review-item">
+          <div class="review-head">
+            <span class="review-author">{{ review.user.full_name }}</span>
+            <span class="stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+            {% if review.is_verified_buyer %}<span class="verified-buyer">خریدار واقعی</span>{% endif %}
+            <span class="muted" style="font-size:11.5px;margin-inline-start:auto">{{ review.created_at|jdate }}</span>
+          </div>
+          {% if review.title %}<div class="review-title">{{ review.title }}</div>{% endif %}
+          <p class="review-body">{{ review.body }}</p>
+          {% if review.attachments.all %}
+            <div class="review-attachments">
+              {% for att in review.attachments.all %}
+                {% if att.kind == "image" %}
+                  <a href="{{ att.file.url }}" target="_blank" rel="noopener">
+                    <img src="{{ att.file.url }}" alt="پیوست نظر" loading="lazy">
+                  </a>
+                {% else %}
+                  <video src="{{ att.file.url }}" controls preload="metadata"></video>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% if review.reply %}
+            <div class="shop-reply"><strong>پاسخ فروشگاه ایمان:</strong> {{ review.reply }}</div>
+          {% endif %}
+          <div class="review-footer">
+            <span>مفید بود برای {{ review.helpful_count|fa }} نفر</span>
+            <div class="review-actions">
+              <button class="chip-btn js-helpful" data-url="{% url 'reviews:helpful' review.pk %}">👍 مفید بود</button>
+              <button class="chip-btn js-report" data-url="{% url 'reviews:report' review.pk %}">🚩 گزارش</button>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <div class="card center" style="padding:34px">هنوز نظری برای این محصول ثبت نشده است.</div>
+      {% endfor %}
+
+      {% if user.is_authenticated %}
+        {% if has_reviewed %}
+          <div class="alert alert-info">شما قبلاً برای این محصول نظر ثبت کرده‌اید.</div>
+        {% else %}
+          <form class="card" style="padding:24px" method="post"
+                action="{% url 'reviews:create' product.slug %}" enctype="multipart/form-data" id="review-form">
+            {% csrf_token %}
+            <h3 style="margin:0 0 16px;font-size:16px">ثبت نظر شما</h3>
+            <input type="hidden" name="rating" id="review-rating-input" value="5" required>
+            <div class="form-field">
+              <span class="form-label">امتیاز شما</span>
+              <div class="rating-input" id="rating-stars" aria-label="انتخاب امتیاز">
+                {% for i in "12345" %}
+                  <svg data-value="{{ i }}" class="on" viewBox="0 0 24 24" fill="currentColor" role="button" aria-label="{{ i }} ستاره"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+                {% endfor %}
+              </div>
+              {% if user_can_review %}<span class="verified-buyer">خرید شما تأیید شد؛ نظرتان با نشان خرید واقعی نمایش داده می‌شود</span>{% endif %}
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rv-title">عنوان نظر (اختیاری)</label>
+              <input class="form-input" id="rv-title" name="title" maxlength="120">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="rv-body">متن نظر</label>
+              <textarea class="form-input" id="rv-body" name="body" rows="4" maxlength="2000" required></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="rv-images">تصاویر (حداکثر ۵ تصویر، هر کدام تا ۵ مگابایت)</label>
+                <input class="form-input" id="rv-images" name="images" type="file" accept="image/*" multiple>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="rv-videos">ویدئو (حداکثر ۲ فایل تا ۲۰ مگابایت)</label>
+                <input class="form-input" id="rv-videos" name="videos" type="file" accept="video/*" multiple>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">ثبت نظر</button>
+            <p class="form-help">نظرات پس از بررسی کارشناسان منتشر می‌شوند.</p>
+          </form>
+        {% endif %}
+      {% else %}
+        <div class="card center" style="padding:26px">
+          برای ثبت نظر <a href="/accounts/login/"><strong>وارد شوید</strong></a> یا <a href="/accounts/register/"><strong>ثبت‌نام کنید</strong></a>.
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="tab-panel" hidden data-panel="qa" id="questions">
+      {% for question in questions %}
+        <div class="qa-item">
+          <div class="qa-question"><span class="badge badge-new">پرسش</span><span>{{ question.body }}</span></div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px">{{ question.user.full_name }} — {{ question.created_at|jdate }}</div>
+          <div class="qa-answers">
+            {% for answer in question.answers.all %}
+              <div class="qa-answer {% if answer.is_official %}official{% endif %}">
+                <span class="qa-author"><strong>{{ answer.user.full_name }}</strong></span>:
+                {{ answer.body }}
+              </div>
+            {% empty %}
+              <div class="muted" style="font-size:12.5px">هنوز پاسخی ثبت نشده است.</div>
+            {% endfor %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="card center" style="padding:34px">پرسشی ثبت نشده است؛ اولین پرسش‌کننده باشید!</div>
+      {% endfor %}
+
+      {% if user.is_authenticated %}
+        <form class="card" style="padding:22px" method="post" action="{% url 'reviews:question' product.slug %}">
+          {% csrf_token %}
+          <div class="form-field">
+            <label class="form-label" for="qa-body">پرسش خود را درباره این محصول بنویسید:</label>
+            <textarea class="form-input" id="qa-body" name="body" rows="3" maxlength="600" required></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">ثبت پرسش</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related.related %}
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">محصولات مرتبط</h2></div>
+      <div class="grid-products cols-4">
+        {% for product in related.related %}{% include "_product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if related.complementary %}
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">کالاهای مکمل</h2></div>
+      <div class="grid-products cols-4">
+        {% for product in related.complementary %}{% include "_product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if related.similar %}
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">محصولات مشابه</h2></div>
+      <div class="grid-products cols-4">
+        {% for product in related.similar %}{% include "_product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/product.js" defer></script>
+{% endblock %}

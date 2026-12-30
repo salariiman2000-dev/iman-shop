@@ -1,0 +1,50 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}امتیاز و وفاداری{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 18px;font-size:19px">باشگاه مشتریان ایمان</h2>
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ account.points|fa }}</div><div class="stat-label">امتیاز قابل استفاده</div></div>
+  <div class="stat-card"><div class="stat-value">{{ account.lifetime_points|fa }}</div><div class="stat-label">مجموع امتیازهای کسب‌شده</div></div>
+  <div class="stat-card"><div class="stat-value">{{ point_value|price }}</div><div class="stat-label">ارزش هر امتیاز (تومان)</div></div>
+  <div class="stat-card"><div class="stat-value">{{ account.lifetime_spend|price }}</div><div class="stat-label">مجموع خرید (تومان)</div></div>
+</div>
+
+<div class="card" style="padding:24px;margin-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <strong>سطح شما: {{ account.tier_name }}</strong>
+    {% if progress.next %}<span class="muted" style="font-size:12.5px">{{ progress.remaining|price }} تومان دیگر تا سطح {{ progress.next.name }}</span>{% endif %}
+  </div>
+  <div style="height:10px;background:var(--bg);border-radius:8px;overflow:hidden">
+    <div style="height:100%;width:{{ progress.percent }}%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:8px"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px">
+    {% for tier in tiers %}
+      <div class="center" style="flex:1">
+        <div style="width:14px;height:14px;border-radius:50%;background:{{ tier.color_hex }};margin:0 auto 6px;{% if account.tier_id != tier.pk %}opacity:.3{% endif %}"></div>
+        <div style="font-size:12.5px;font-weight:600">{{ tier.name }}</div>
+        <div class="muted" style="font-size:11px">از {{ tier.min_spend|price }} تومان خرید</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<h3 style="font-size:15px;margin:0 0 12px">تاریخچه امتیازها</h3>
+<div class="card" style="padding:6px 0">
+  <table class="data-table">
+    <thead><tr><th>نوع</th><th>توضیح</th><th>امتیاز</th><th>زمان</th></tr></thead>
+    <tbody>
+      {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.get_kind_display }}</td>
+          <td class="muted">{{ tx.note }}</td>
+          <td style="color:{% if tx.points > 0 %}var(--success){% else %}var(--danger){% endif %};font-weight:600">{{ tx.points|fa }}</td>
+          <td>{{ tx.created_at|jdate }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="center muted" style="padding:26px">هنوز امتیازی کسب نکرده‌اید؛ اولین خرید شما {{ points_per|price }} تومان یک امتیاز دارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

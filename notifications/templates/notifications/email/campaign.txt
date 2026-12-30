@@ -1,0 +1,4 @@
+{% extends "notifications/email/base.txt" %}
+{% block content %}{{ content }}{% endblock %}
+
+لغو اشتراک: {{ site_url }}/newsletter/unsubscribe/{{ subscriber_token }}/

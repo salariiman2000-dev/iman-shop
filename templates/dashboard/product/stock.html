@@ -1,0 +1,51 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}موجودی {{ product.name }}{% endblock %}
+{% block page_title %}مدیریت موجودی: {{ product.name }}{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-edit' product.pk %}">← بازگشت</a>
+  <span class="adm-count">موجودی کل: {{ product.total_stock|fa }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start">
+  <div class="adm-card adm-form">
+    <h3 style="margin:0 0 12px;font-size:15px">اصلاح موجودی</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-field">
+        <label class="form-label" for="variant_id">تنوع (برای محصول متغیر)</label>
+        <select class="adm-input" id="variant_id" name="variant_id">
+          <option value="">کل محصول (ساده)</option>
+          {% for variant in product.variants.all %}
+            <option value="{{ variant.pk }}">{{ variant.sku }} — {{ variant.attributes_display }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="delta">مقدار تغییر (مثلاً ۱۰ یا ‎-۳‎)</label>
+        <input class="adm-input" id="delta" name="delta" type="number" required>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">اعمال و ثبت در تاریخچه</button>
+    </form>
+  </div>
+
+  <div class="adm-table-wrap">
+    <table class="data-table">
+      <thead><tr><th>تنوع</th><th>تغییر</th><th>علت</th><th>کاربر</th><th>زمان</th></tr></thead>
+      <tbody>
+        {% for change in changes %}
+          <tr>
+            <td>{{ change.variant.sku|default:"کل محصول" }}</td>
+            <td style="color:{% if change.delta > 0 %}var(--success){% else %}var(--danger){% endif %};font-weight:600">{{ change.delta|fa }}</td>
+            <td>{{ change.get_reason_display }}</td>
+            <td class="muted">{{ change.created_by|default:"سیستم" }}</td>
+            <td>{{ change.created_at|jdatetime }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="center muted" style="padding:24px">تغییری ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

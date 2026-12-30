@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}
+  {% if category %}{{ category.name }}{% elif query %}جستجوی «{{ query }}»{% else %}فروشگاه{% endif %} — {{ site.site_name }}
+{% endblock %}
+{% block meta_description %}
+  {% if category %}{{ category.meta_description|default:category.description }}{% else %}خرید آنلاین از فروشگاه {{ site.site_name }} با فیلترهای پیشرفته، قیمت به‌روز و ارسال سریع.{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <h1 style="margin:0 0 20px;font-size:22px">
+    {% if category %}{{ category.name }}{% elif query %}نتایج جستجو برای «{{ query }}»{% else %}فروشگاه ایمان{% endif %}
+  </h1>
+
+  <div class="shop-layout">
+    {% include "_filters.html" %}
+
+    <div>
+      <div class="shop-toolbar">
+        <div>
+          <button class="btn btn-ghost btn-sm filter-toggle-btn" onclick="document.getElementById('filters-panel').classList.toggle('open')">فیلترها ⊞</button>
+          <span class="result-count">{{ total_results|fa }} محصول</span>
+        </div>
+        <form method="get" style="display:flex;gap:8px;align-items:center">
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          <label for="sort-select" class="muted" style="font-size:12.5px">مرتب‌سازی:</label>
+          <select name="sort" id="sort-select" onchange="this.form.submit()">
+            {% for value, label in sort_options.items %}
+              <option value="{{ value }}" {% if current_sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      {% if products.object_list %}
+        <div class="grid-products">
+          {% for product in products.object_list %}
+            {% include "_product_card.html" %}
+          {% endfor %}
+        </div>
+        {% include "_pagination.html" %}
+      {% else %}
+        <div class="card" style="padding:50px;text-align:center">
+          {% if corrected %}
+            <p>محصولی برای «{{ query }}» پیدا نشد.</p>
+            <p>آیا منظورتان <a href="/search/?q={{ corrected|urlencode }}"><strong>{{ corrected }}</strong></a> بود؟</p>
+          {% else %}
+            <p>محصولی مطابق فیلترهای شما یافت نشد.</p>
+          {% endif %}
+          <a class="btn btn-outline" href="{{ request.path }}">حذف فیلترها</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

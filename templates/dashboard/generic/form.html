@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="adm-card adm-form">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="form-field" style="{% if field.is_hidden %}display:none{% endif %}">
+        {% if field.field.widget.input_type != "checkbox" %}
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span style="color:var(--danger)">*</span>{% endif %}</label>
+        {% endif %}
+        {{ field }}
+        {% if field.field.widget.input_type == "checkbox" and field.field.widget.attrs.class != "adm-checkbox" %}
+          <span style="font-size:13px">{{ field.label }}</span>
+        {% endif %}
+        {% for err in field.errors %}<ul class="error-list"><li>{{ err }}</li></ul>{% endfor %}
+        {% if field.help_text %}<p class="form-help">{{ field.help_text|safe }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="adm-form-actions">
+      <button class="btn btn-primary" type="submit">ذخیره</button>
+      <button class="btn btn-ghost" type="submit" name="_continue" value="1">ذخیره و ادامه ویرایش</button>
+      <a class="btn btn-outline" href="{% url 'dashboard:entity-list' key=config.key %}">بازگشت به فهرست</a>
+    </div>
+  </form>
+</div>
+
+{% if obj and config.key == "products" %}
+  <div class="adm-card" style="padding:16px 22px;max-width:760px;margin-top:16px">
+    <strong>مدیریت پیشرفته این محصول:</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-images' obj.pk %}">🖼 تصاویر</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-variants' obj.pk %}">🎨 تنوع‌ها</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-specs' obj.pk %}">📋 مشخصات</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-relations' obj.pk %}">🔗 روابط</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-stock' obj.pk %}">🏭 موجودی</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

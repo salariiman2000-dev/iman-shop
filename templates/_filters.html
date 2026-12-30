@@ -1,0 +1,97 @@
+{% load persian %}
+<aside class="filters-panel card" id="filters-panel" aria-label="فیلترها">
+  <form method="get" action="" id="filters-form">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+
+    {% if filters.brands %}
+      <div class="filter-group">
+        <div class="filter-title">برند</div>
+        <div class="filter-options">
+          {% for brand in filters.brands %}
+            <label class="filter-option">
+              <input type="checkbox" name="brand" value="{{ brand.slug }}">
+              <span>{{ brand.name }}</span>
+              <span class="filter-count">{{ brand.count|fa }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="filter-group">
+      <div class="filter-title">محدوده قیمت (تومان)</div>
+      <div class="price-slider">
+        <input type="range" id="price-range" min="{{ filters.price_min }}"
+               max="{{ filters.price_max }}" step="10000">
+        <div class="price-inputs">
+          <input type="number" id="min-price-input" name="min_price" inputmode="numeric"
+                 placeholder="از {{ filters.price_min|price }}">
+          <input type="number" name="max_price" inputmode="numeric"
+                 placeholder="تا {{ filters.price_max|price }}">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm btn-block" style="margin-top:10px">اعمال بازه قیمت</button>
+      </div>
+    </div>
+
+    {% for attr in filters.attributes %}
+      <div class="filter-group">
+        <div class="filter-title">{{ attr.type.title }}</div>
+        <div class="filter-options">
+          {% for item in attr.values %}
+            <label class="filter-option">
+              <input type="checkbox" name="attr_{{ attr.type.pk }}" value="{{ item.0.pk }}">
+              {% if item.0.color_hex %}
+                <span style="background: {{ item.0.color_hex }}; width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.15);"></span>
+              {% endif %}
+              <span>{{ item.0.value }}</span>
+              <span class="filter-count">{{ item.1|fa }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="filter-group">
+      <div class="filter-title">سایر گزینه‌ها</div>
+      <label class="filter-option">
+        <input type="checkbox" name="in_stock" value="1">
+        <span>فقط کالاهای موجود</span>
+      </label>
+      <label class="filter-option" style="margin-top:8px">
+        <input type="checkbox" name="min_rating" value="4">
+        <span>حداقل امتیاز ۴ ستاره</span>
+      </label>
+      <button type="submit" class="btn btn-outline btn-block" style="margin-top:12px">اعمال فیلترها</button>
+    </div>
+
+    <div class="filter-group">
+      <a class="btn btn-ghost btn-block" href="{{ request.path }}">حذف همه فیلترها</a>
+    </div>
+  </form>
+</aside>
+
+<script>
+/* بازیابی وضعیت فیلترها از URL (بدون بازنگری سمت سرور) */
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const form = document.getElementById("filters-form");
+  if (!form) return;
+
+  form.querySelectorAll('input[type=checkbox]').forEach((box) => {
+    box.checked = params.getAll(box.name).includes(box.value);
+    box.addEventListener("change", () => form.submit());
+  });
+
+  const minPrice = form.querySelector("#min-price-input");
+  const maxPrice = form.querySelector('input[name="max_price"]');
+  const range = form.querySelector("#price-range");
+  if (minPrice) minPrice.value = params.get("min_price") || "";
+  if (maxPrice) maxPrice.value = params.get("max_price") || "";
+  if (range) {
+    const baseMin = Number(range.min), baseMax = Number(range.max);
+    range.value = Math.min(Number(params.get("min_price") || baseMin), baseMax);
+    range.addEventListener("input", () => { if (minPrice) minPrice.value = range.value; });
+  }
+})();
+</script>

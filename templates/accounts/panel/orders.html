@@ -1,0 +1,39 @@
+{% extends "accounts/panel/base_panel.html" %}
+{% load persian %}
+{% block panel_title %}سفارش‌های من{% endblock %}
+{% block panel_content %}
+<h2 style="margin:0 0 6px;font-size:19px">سفارش‌های من</h2>
+<div class="chip-cloud" style="margin-bottom:18px">
+  <a class="skill-chip" href="{% url 'orderspanel:panel-orders' %}" {% if not current_status %}style="border-color:var(--primary);color:var(--primary)"{% endif %}>همه</a>
+  {% for value, label in status_filters %}
+    {% if value %}
+      <a class="skill-chip" href="?status={{ value }}" {% if current_status == value %}style="border-color:var(--primary);color:var(--primary)"{% endif %}>{{ label }}</a>
+    {% endif %}
+  {% endfor %}
+</div>
+<div class="card" style="padding:6px 0">
+  <table class="data-table">
+    <thead><tr><th>شماره</th><th>وضعیت</th><th>اقلام</th><th>مبلغ</th><th>تاریخ</th><th></th></tr></thead>
+    <tbody>
+      {% for order in orders.object_list %}
+        <tr>
+          <td><a href="{% url 'tracking:detail' order.number %}" style="direction:ltr">{{ order.number }}</a></td>
+          <td><span class="status-pill status-{{ order.status }}">{{ order.status_label }}</span></td>
+          <td>
+            {% for item in order.items.all|slice:":2" %}
+              <span class="muted" style="font-size:12px">{{ item.name }}{% if not forloop.last %}،{% endif %}</span>
+            {% endfor %}
+            {% if order.items.all|length > 2 %}<span class="muted">و {{ order.items.all|length|add:"-2"|fa }} مورد دیگر</span>{% endif %}
+          </td>
+          <td>{{ order.total|price }}</td>
+          <td>{{ order.created_at|jdate }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{% url 'tracking:detail' order.number %}">جزئیات</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="center muted" style="padding:30px">سفارشی در این وضعیت وجود ندارد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" with products=orders %}
+{% endblock %}

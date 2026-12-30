@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block content %}
+<div class="container">
+  <section class="hero">
+    <h1>خرید آنلاین با خیال راحت از ایمان</h1>
+    <p>هزاران کالا با ضمانت اصالت، ارسال سریع، پرداخت امن و پشتیبانی واقعی — همین حالا شروع کنید.</p>
+    <a class="btn btn-lg" href="/shop/">مشاهده فروشگاه</a>
+  </section>
+
+  {% include "pages/_banners.html" %}
+
+  {% if bestsellers %}
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">پرفروش‌ترین‌ها</h2>
+        <a class="section-more" href="/shop/?sort=bestselling">همه</a></div>
+      <div class="grid-products">
+        {% for product in bestsellers %}{% include "_product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if newest %}
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">جدیدترین‌ها</h2>
+        <a class="section-more" href="/shop/?sort=newest">همه</a></div>
+      <div class="grid-products">
+        {% for product in newest %}{% include "_product_card.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="features-strip">
+    <div class="feature-card"><div class="feature-icon">🚚</div><div><strong>ارسال سریع</strong><div class="muted" style="font-size:12.5px">به سراسر کشور</div></div></div>
+    <div class="feature-card"><div class="feature-icon">🔒</div><div><strong>پرداخت امن</strong><div class="muted" style="font-size:12.5px">درگاه زیبال</div></div></div>
+    <div class="feature-card"><div class="feature-icon">↩️</div><div><strong>۷ روز ضمانت بازگشت</strong><div class="muted" style="font-size:12.5px">بدون قید و شرط</div></div></div>
+    <div class="feature-card"><div class="feature-icon">☎️</div><div><strong>پشتیبانی واقعی</strong><div class="muted" style="font-size:12.5px">چت و تیکت و ایمیل</div></div></div>
+  </section>
+</div>
+{% endblock %}

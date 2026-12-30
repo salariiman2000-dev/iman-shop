@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load persian %}
+{% block title %}درخواست‌های پشتیبانی — {{ site.site_name }}{% endblock %}
+{% block content %}
+<div class="container">
+  {% include "_breadcrumbs.html" %}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <h1 style="font-size:21px;margin:0">درخواست‌های پشتیبانی من</h1>
+    <a class="btn btn-primary btn-sm" href="{% url 'support:ticket-create' %}">+ درخواست جدید</a>
+  </div>
+  {% if tickets %}
+    <div class="card" style="padding:6px 0">
+      <table class="data-table">
+        <thead><tr><th>کد</th><th>موضوع</th><th>دسته</th><th>وضعیت</th><th>آخرین بروزرسانی</th></tr></thead>
+        <tbody>
+          {% for ticket in tickets %}
+            <tr>
+              <td><a href="{% url 'support:ticket-detail' ticket.code %}" style="direction:ltr">{{ ticket.code }}</a></td>
+              <td><a href="{% url 'support:ticket-detail' ticket.code %}">{{ ticket.subject }}</a></td>
+              <td>{{ ticket.get_category_display }}</td>
+              <td>{{ ticket.get_status_display }}</td>
+              <td>{{ ticket.updated_at|jdatetime }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card center" style="padding:44px">درخواستی ثبت نکرده‌اید. <a href="{% url 'support:ticket-create' %}"><strong>ثبت اولین درخواست</strong></a></div>
+  {% endif %}
+</div>
+{% endblock %}

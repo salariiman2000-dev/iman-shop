@@ -1,0 +1,6 @@
+{% extends "notifications/email/base.html" %}
+{% block content %}
+  <p>سلام {{ order.user.get_full_name|default:order.user.email }} عزیز؛</p>
+  <p>پرداخت سفارش <strong>{{ order.number }}</strong> تکمیل نشد{% if payment.result_message %} (پیام درگاه: {{ payment.result_message }}){% endif %}.</p>
+  <p>سفارش شما در وضعیت «در انتظار پرداخت» باقی مانده است و می‌توانید از پنل کاربری دوباره پرداخت را شروع کنید. مبلغی از حساب شما کسر نشده است.</p>
+{% endblock %}

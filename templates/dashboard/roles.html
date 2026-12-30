@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}نقش‌ها و دسترسی‌ها{% endblock %}
+{% block page_title %}نقش‌ها و دسترسی‌ها (RBAC){% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard:role-add' %}">+ نقش جدید</a>
+  <span class="adm-count">{{ groups|length|fa }} نقش تعریف‌شده</span>
+</div>
+<div class="adm-table-wrap">
+  <table class="data-table">
+    <thead><tr><th>نام نقش</th><th>تعداد مجوز</th><th>اعضا</th><th>عملیات</th></tr></thead>
+    <tbody>
+      {% for group in groups %}
+        <tr>
+          <td><strong>{{ group.name }}</strong></td>
+          <td>{{ group.permissions.count|fa }}</td>
+          <td>{{ group.user_set.count|fa }}</td>
+          <td class="adm-actions-cell">
+            <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:role-edit' group.pk %}">ویرایش مجوزها</a>
+            <a class="btn btn-danger btn-sm" href="{% url 'dashboard:role-delete' group.pk %}"
+               onclick="return confirm('این نقش حذف شود؟')">حذف</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="center muted" style="padding:26px">هنوز نقشی تعریف نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="form-help">مجوزهای هر نقش از میان مجوزهای مدل‌های پروژه انتخاب می‌شوند (add/change/delete/view). کارمندان با گروه «کارمند» (Staff) می‌توانند وارد پنل شوند؛ برای دسترسی‌های بیشتر نقش اختصاصی بسازید.</p>
+{% endblock %}

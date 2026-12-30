@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}بازبینی نظر{% endblock %}
+{% block page_title %}بازبینی نظر{% endblock %}
+{% block content %}
+<div class="adm-card" style="padding:24px;max-width:760px">
+  <div class="review-head">
+    <span class="review-author">{{ review.user.get_full_name|default:review.user.email }}</span>
+    <span class="stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+    {% if review.is_verified_buyer %}<span class="verified-buyer">خریدار واقعی</span>{% endif %}
+    <span class="status-pill status-{{ review.status }}">{{ review.get_status_display }}</span>
+    <span class="muted" style="font-size:12px;margin-inline-start:auto">{{ review.created_at|jdatetime }}</span>
+  </div>
+  <p><strong>{{ review.product.name }}</strong> — <a href="{{ review.product.get_absolute_url }}" target="_blank">مشاهده محصول ↗</a></p>
+  {% if review.title %}<h3>{{ review.title }}</h3>{% endif %}
+  <p style="white-space:pre-line">{{ review.body }}</p>
+  {% if review.attachments.all %}
+    <div class="review-attachments">
+      {% for att in review.attachments.all %}
+        {% if att.kind == "image" %}<a href="{{ att.file.url }}" target="_blank"><img src="{{ att.file.url }}" alt="پیوست"></a>
+        {% else %}<video src="{{ att.file.url }}" controls style="width:120px"></video>{% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if review.reports.all %}
+    <div class="alert alert-warning" style="margin-top:10px">
+      {{ review.reports.all|length|fa }} گزارش «نامناسب» ثبت شده: {% for report in review.reports.all %}{{ report.reason|default:"بدون توضیح" }}{% if not forloop.last %}، {% endif %}{% endfor %}
+    </div>
+  {% endif %}
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+    <form method="post"><input type="hidden" name="action" value="approve">{% csrf_token %}
+      <button class="btn btn-primary" type="submit">✓ تأیید و انتشار</button></form>
+    <form method="post"><input type="hidden" name="action" value="reject">{% csrf_token %}
+      <button class="btn btn-danger" type="submit">✗ رد نظر</button></form>
+    <form method="post" style="display:flex;gap:8px;flex:1;max-width:420px">
+      <input type="hidden" name="action" value="reply">{% csrf_token %}
+      <input class="adm-input" name="reply" placeholder="پاسخ فروشگاه (کنار نظر نمایش می‌یابد)" value="{{ review.reply }}">
+      <button class="btn btn-outline" type="submit">ثبت پاسخ</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

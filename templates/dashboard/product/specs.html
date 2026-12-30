@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load persian %}
+{% block title %}مشخصات {{ product.name }}{% endblock %}
+{% block page_title %}مشخصات محصول: {{ product.name }}{% endblock %}
+{% block content %}
+<div class="adm-toolbar">
+  <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:product-edit' product.pk %}">← بازگشت</a>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <div class="adm-card adm-form" style="max-width:640px">
+    {% for attr_type in types %}
+      <div class="form-field">
+        <label class="form-label" for="attr_{{ attr_type.pk }}">{{ attr_type.title }}{% if attr_type.unit %} ({{ attr_type.unit }}){% endif %}</label>
+        <select class="adm-input" id="attr_{{ attr_type.pk }}" name="attr_{{ attr_type.pk }}">
+          <option value="">— انتخاب کنید —</option>
+          {% for value in attr_type.values.all %}
+            <option value="{{ value.pk }}" {% if current|get_item:attr_type.pk == value.pk %}selected{% endif %}>{{ value.value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% empty %}
+      <p class="muted">نوع ویژگی‌ای برای این دسته تعریف نشده است. ابتدا از «انواع ویژگی» تعریف کنید.</p>
+    {% endfor %}
+    <div class="adm-form-actions">
+      <button class="btn btn-primary" type="submit">ذخیره مشخصات</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

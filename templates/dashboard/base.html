@@ -1,0 +1,108 @@
+{% load static persian %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}پنل مدیریت{% endblock %} — فروشگاه ایمان</title>
+  <link rel="icon" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body class="adm-body">
+<div class="adm-layout">
+  <aside class="adm-sidebar" id="adm-sidebar">
+    <div class="adm-brand">
+      <span class="logo-mark">ایمان</span>
+      <small>پنل مدیریت</small>
+    </div>
+    <nav class="adm-nav">
+      <a href="{% url 'dashboard:home' %}" class="{% if adm_active == 'home' %}active{% endif %}">📊 داشبورد</a>
+
+      <div class="adm-nav-title">فروش</div>
+      <a href="/manage/orders/" class="{% if adm_active == 'orders' %}active{% endif %}">🧾 سفارش‌ها</a>
+      <a href="/manage/payments/" class="{% if adm_active == 'payments' %}active{% endif %}">💳 پرداخت‌ها</a>
+      <a href="/manage/refunds/" class="{% if adm_active == 'refunds' %}active{% endif %}">↩️ بازپرداخت‌ها</a>
+      <a href="/manage/reports/" class="{% if adm_active == 'reports' %}active{% endif %}">📈 گزارش‌های مالی</a>
+      <a href="/manage/expenses/" class="{% if adm_active == 'expenses' %}active{% endif %}">💸 هزینه‌ها</a>
+
+      <div class="adm-nav-title">کاتالوگ</div>
+      <a href="/manage/products/" class="{% if adm_active == 'products' %}active{% endif %}">📦 محصولات</a>
+      <a href="/manage/categories/" class="{% if adm_active == 'categories' %}active{% endif %}">🗂 دسته‌بندی‌ها</a>
+      <a href="/manage/brands/" class="{% if adm_active == 'brands' %}active{% endif %}">🏷 برندها</a>
+      <a href="/manage/attribute-types/" class="{% if adm_active == 'attribute-types' %}active{% endif %}">⚙️ انواع ویژگی</a>
+      <a href="/manage/attribute-values/" class="{% if adm_active == 'attribute-values' %}active{% endif %}">🧮 مقادیر ویژگی</a>
+      <a href="/manage/stock-changes/" class="{% if adm_active == 'stock-changes' %}active{% endif %}">🏭 تغییرات انبار</a>
+
+      <div class="adm-nav-title">مشتریان</div>
+      <a href="/manage/users/" class="{% if adm_active == 'users' %}active{% endif %}">👥 کاربران</a>
+      <a href="/manage/reviews/" class="{% if adm_active == 'reviews' %}active{% endif %}">⭐ نظرات</a>
+      <a href="/manage/questions/" class="{% if adm_active == 'questions' %}active{% endif %}">❓ پرسش‌ها</a>
+      <a href="/manage/tickets/" class="{% if adm_active == 'tickets' %}active{% endif %}">🎫 تیکت‌ها</a>
+      <a href="/manage/chat/" class="{% if adm_active == 'chat' %}active{% endif %}">💬 چت‌ها</a>
+      <a href="/manage/canned-responses/" class="{% if adm_active == 'canned' %}active{% endif %}">📝 پاسخ‌های آماده</a>
+      <a href="/manage/operators/" class="{% if adm_active == 'operators' %}active{% endif %}">🎧 اپراتورها</a>
+
+      <div class="adm-nav-title">بازاریابی</div>
+      <a href="/manage/coupons/" class="{% if adm_active == 'coupons' %}active{% endif %}">🎟 کدهای تخفیف</a>
+      <a href="/manage/personal-coupons/" class="{% if adm_active == 'personal-coupons' %}active{% endif %}">🎁 کدهای اختصاصی</a>
+      <a href="/manage/gift-cards/" class="{% if adm_active == 'gift-cards' %}active{% endif %}">💌 کارت هدیه</a>
+      <a href="/manage/campaigns/" class="{% if adm_active == 'campaigns' %}active{% endif %}">📣 کمپین‌ها</a>
+      <a href="/manage/subscribers/" class="{% if adm_active == 'subscribers' %}active{% endif %}">📧 مشترکین خبرنامه</a>
+
+      <div class="adm-nav-title">محتوا</div>
+      <a href="/manage/pages/" class="{% if adm_active == 'pages' %}active{% endif %}">📄 صفحات (صفحه‌ساز)</a>
+      <a href="/manage/banners/" class="{% if adm_active == 'banners' %}active{% endif %}">🖼 بنرها</a>
+      <a href="/manage/nav-links/" class="{% if adm_active == 'nav-links' %}active{% endif %}">🔗 لینک‌های منو</a>
+      <a href="/manage/posts/" class="{% if adm_active == 'posts' %}active{% endif %}">📰 مقالات</a>
+      <a href="/manage/blog-categories/" class="{% if adm_active == 'blog-categories' %}active{% endif %}">🗂 دسته مقالات</a>
+
+      <div class="adm-nav-title">سئو و جستجو</div>
+      <a href="/manage/redirects/" class="{% if adm_active == 'redirects' %}active{% endif %}">🔀 ریدایرکت‌ها</a>
+      <a href="/manage/synonyms/" class="{% if adm_active == 'synonyms' %}active{% endif %}">🔁 مترادف‌ها</a>
+      <a href="/manage/search-logs/" class="{% if adm_active == 'search-logs' %}active{% endif %}">🔍 تاریخچه جستجو</a>
+      <a href="/manage/email-logs/" class="{% if adm_active == 'email-logs' %}active{% endif %}">✉️ ایمیل‌های ارسالی</a>
+
+      <div class="adm-nav-title">سیستم</div>
+      <a href="/manage/tiers/" class="{% if adm_active == 'tiers' %}active{% endif %}">🏅 سطوح مشتریان</a>
+      <a href="/manage/roles/" class="{% if adm_active == 'roles' %}active{% endif %}">🛡 نقش‌ها و دسترسی‌ها</a>
+      <a href="/manage/deletion-requests/" class="{% if adm_active == 'deletion' %}active{% endif %}">🗑 درخواست‌های حذف حساب</a>
+      <a href="/manage/activity-logs/" class="{% if adm_active == 'activity-logs' %}active{% endif %}">📜 لاگ فعالیت‌ها</a>
+      <a href="/manage/settings/" class="{% if adm_active == 'settings' %}active{% endif %}">⚙️ تنظیمات فروشگاه</a>
+    </nav>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <button class="icon-btn" id="adm-menu-toggle" aria-label="باز/بسته کردن منو">☰</button>
+      <h1 class="adm-page-title">{% block page_title %}{% endblock %}</h1>
+      <div class="adm-topbar-actions">
+        <a class="btn btn-ghost btn-sm" href="/" target="_blank">مشاهده سایت ↗</a>
+        <span class="muted" style="font-size:12.5px">{{ user.full_name }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-danger btn-sm" type="submit">خروج</button>
+        </form>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="adm-flashes">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="adm-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="/static/js/admin.js" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
