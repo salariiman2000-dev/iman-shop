@@ -1,6 +1,6 @@
 """تنظیمات محیط تولید — امنیت سخت‌گیرانه."""
 import sys
-
+import os
 from .base import *  # noqa: F401,F403
 from .base import SECRET_KEY
 
@@ -63,10 +63,25 @@ LOGGING = {
 
 
 
-# Static files - WhiteNoise
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ.get("S3_BUCKET"),
+            "endpoint_url": (
+                os.environ.get("AWS_ENDPOINT_URL_S3")
+                or os.environ.get("S3_ENDPOINT")
+            ),
+            "region_name": (
+                os.environ.get("S3_REGION")
+                or os.environ.get("AWS_REGION", "auto")
+            ),
+            "addressing_style": "path",
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+            "default_acl": None,
+            "file_overwrite": False,
+        },
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
