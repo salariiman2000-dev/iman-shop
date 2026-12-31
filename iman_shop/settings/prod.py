@@ -43,3 +43,21 @@ if "test" in sys.argv:
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         "LOCATION": "iman-test",
     }
+
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django.security": {
+            "handlers": ["console"],
+            "level": "DEBUG",
+            "propagate": False,
+        },
+    },
+}

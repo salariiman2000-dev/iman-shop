@@ -24,3 +24,27 @@ class LastActivityMiddleware:
             except Exception:
                 pass
         return self.get_response(request)
+
+
+
+class ProxyDebugMiddleware:
+    """ثبت موقت اطلاعات تشخیص HTTPS پشت پراکسی."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        print(
+            "PROXY_DEBUG:",
+            {
+                "path": request.path,
+                "host": request.get_host(),
+                "scheme": request.scheme,
+                "is_secure": request.is_secure(),
+                "x_forwarded_proto": request.META.get(
+                    "HTTP_X_FORWARDED_PROTO"
+                ),
+            },
+            flush=True,
+        )
+        return self.get_response(request)
