@@ -84,7 +84,11 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "core.middleware.ProxyDebugMiddleware",
-    "django.middleware.security.SecurityMiddleware",]
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    ]
+
 
 ROOT_URLCONF = "iman_shop.urls"
 
