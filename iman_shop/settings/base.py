@@ -87,7 +87,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    ]
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+]
 
 
 ROOT_URLCONF = "iman_shop.urls"
