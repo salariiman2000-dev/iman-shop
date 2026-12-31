@@ -68,14 +68,9 @@ STORAGES = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
             "bucket_name": os.environ.get("S3_BUCKET"),
-            "endpoint_url": (
-                os.environ.get("AWS_ENDPOINT_URL_S3")
-                or os.environ.get("S3_ENDPOINT")
-            ),
-            "region_name": (
-                os.environ.get("S3_REGION")
-                or os.environ.get("AWS_REGION", "auto")
-            ),
+            "endpoint_url": "https://u3-asia.altare.global",
+            "region_name": "asia",
+            "addressing_style": "path",
             "addressing_style": "path",
             "querystring_auth": True,
             "querystring_expire": 3600,
